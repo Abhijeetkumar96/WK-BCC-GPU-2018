@@ -124,9 +124,9 @@ void undirected_graph::csr_to_coo() {
 
     for (int i = 0; i < numVert; ++i) {
         for (long j = vertices[i]; j < vertices[i + 1]; ++j) {    
-            src  = i;
-            dest = edges[j];
-            edgelist[ctr++] = (long)u << 32  | ( (long)v & 0xffffffffL );
+            int src  = i;
+            int dest = edges[j];
+            edgelist[ctr++] = (long)src << 32  | ( (long)dest & 0xffffffffL );
         }
     }    
 
