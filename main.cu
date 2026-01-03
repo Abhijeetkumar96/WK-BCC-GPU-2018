@@ -42,12 +42,30 @@ int main(int argc, char* argv[]) {
     std::ios_base::sync_with_stdio(false);
 
     if (argc < 2) {
-        std::cerr << "Usage: " << argv[0] << " <input_file>" << std::endl;
+        std::cerr << "Usage: " << argv[0] << " <input_file> [k]" << std::endl;
+        std::cerr << "  <input_file>  : Path to the graph file" << std::endl;
+        std::cerr << "  [k]           : Max edges per vertex to sample (default: 2)" << std::endl;
         return EXIT_FAILURE;
     }
 
     try {
         std::string filename = argv[1];
+        int k = 2;  // Default value
+        
+        // Parse optional k parameter
+        if (argc >= 3) {
+            try {
+                k = std::stoi(argv[2]);
+                if (k <= 0) {
+                    std::cerr << "Error: k must be a positive integer" << std::endl;
+                    return EXIT_FAILURE;
+                }
+            } catch (const std::exception& e) {
+                std::cerr << "Error: Invalid k value - " << e.what() << std::endl;
+                return EXIT_FAILURE;
+            }
+        }
+        
         bool g_verbose = false;  // Set to true to enable verbose output
         
         std::cout << "\nReading " << get_file_extension(filename) << " file." << std::endl << std::endl;
@@ -101,7 +119,6 @@ int main(int argc, char* argv[]) {
 
         // Test k-out sampling
         std::cout << "\n\n========== K-OUT SAMPLING TEST ==========" << std::endl;
-        int k = 2;
         std::cout << "Sampling up to " << k << " edges per vertex..." << std::endl;
 
         // input: d_row_offsets, d_col_indices, num_vert, num_edges, k
