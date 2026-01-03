@@ -94,7 +94,7 @@ int main(int argc, char* argv[]) {
 
         // Test k-out sampling
         std::cout << "\n\n========== K-OUT SAMPLING TEST ==========" << std::endl;
-        int k = 5;  // Sample up to 5 edges per vertex
+        int k = 2;  // Sample up to 5 edges per vertex
         std::cout << "Sampling up to " << k << " edges per vertex..." << std::endl;
 
         // input: d_row_offsets, d_col_indices, num_vert, num_edges, k
