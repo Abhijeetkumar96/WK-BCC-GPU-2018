@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include "sampling/sampling.cuh"
 
+#define DEBUG
 // ============================================================================
 // CUDA Kernel: k-out Sampling
 // ============================================================================
@@ -52,6 +53,17 @@ void k_out_sampling(
         d_row_offsets, d_flags, n, k
     );
     CUDA_CHECK(cudaDeviceSynchronize(), "k_out_sampling_kernel launch failed");
+
+    // print the flag array for debugging
+    #define DEBUG
+        std::vector<int> h_flags(m);
+        cudaMemcpy(h_flags.data(), d_flags, m * sizeof(int), cudaMemcpyDeviceToHost);
+        std::cout << "Flags array: \n"; 
+        for (int i = 0; i < m; ++i) {
+            std::cout << h_flags[i] << " ";
+        }
+        std::cout << std::endl;
+    #endif
 
     // Allocate device memory for output
     long* d_num_selected = nullptr;
