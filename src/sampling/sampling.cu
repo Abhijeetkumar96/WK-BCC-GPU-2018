@@ -55,7 +55,7 @@ void k_out_sampling(
     CUDA_CHECK(cudaDeviceSynchronize(), "k_out_sampling_kernel launch failed");
 
     // print the flag array for debugging
-    #define DEBUG
+    #ifdef DEBUG
         std::vector<int> h_flags(m);
         cudaMemcpy(h_flags.data(), d_flags, m * sizeof(int), cudaMemcpyDeviceToHost);
         std::cout << "Flags array: \n"; 
