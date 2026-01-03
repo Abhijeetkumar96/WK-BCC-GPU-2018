@@ -95,8 +95,11 @@ void undirected_graph::print_CSR() {
 }
 
 void undirected_graph::print_edgelist() {
-    for(int i = 0; i < numEdges/2; ++i) {
-        std::cout << "(" << src[i] << ", " << dest[i] << ") \n";
+    for(int i = 0; i < numEdges; ++i) {
+        uint64_t edge = edgelist[i];
+        int u = edge >> 32;
+        int v = edge & 0xffffffffL;
+        std::cout << "(" << u << ", " << v << ") \n";
     }
     std::cout << std::endl;
 }
