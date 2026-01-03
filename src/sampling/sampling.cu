@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include "sampling/sampling.cuh"
 
-#define DEBUG
+// #define DEBUG
 // ============================================================================
 // CUDA Kernel: k-out Sampling
 // ============================================================================
@@ -122,10 +122,12 @@ uint64_t* k_out_sampling(
     CUDA_CHECK(cudaMemcpy(sampled_edges.data(), d_out_edges,
                h_num_selected * sizeof(uint64_t),
                cudaMemcpyDeviceToHost), "Copying d_out_edges to host failed");
-    
-    for(auto &edge : sampled_edges) 
-        std::cout << "u: " << (edge >> 32) << ", v: " << (edge & 0xFFFFFFFF) << std::endl;
-    std::cout << std::endl;
+
+    #ifdef DEBUG
+        for(auto &edge : sampled_edges) 
+            std::cout << "u: " << (edge >> 32) << ", v: " << (edge & 0xFFFFFFFF) << std::endl;
+        std::cout << std::endl;
+    #endif
 
     // Free temporary device memory
     CUDA_CHECK(cudaFree(d_flags), "Freeing d_flags failed");
