@@ -70,9 +70,9 @@ void k_out_sampling(
     uint64_t* d_out_edges = nullptr;
     void* d_temp = nullptr;
 
-    cudaMalloc(&d_num_selected, sizeof(long));
-    cudaMalloc(&d_out_edges, m * sizeof(uint64_t));
-    cudaMemset(d_num_selected, 0, sizeof(long));
+    CUDA_CHECK(cudaMalloc(&d_num_selected, sizeof(long)), "Allocating d_num_selected failed");
+    CUDA_CHECK(cudaMalloc(&d_out_edges, m * sizeof(uint64_t)), "Allocating d_out_edges failed");
+    CUDA_CHECK(cudaMemset(d_num_selected, 0, sizeof(long)), "Initializing d_num_selected failed");
 
     // Determine temporary storage requirements
     size_t temp_bytes = 0;
@@ -86,7 +86,7 @@ void k_out_sampling(
     );
 
     // Allocate temporary storage
-    cudaMalloc(&d_temp, temp_bytes);
+    CUDA_CHECK(cudaMalloc(&d_temp, temp_bytes), "Allocating d_temp failed");
 
     // Perform the selection
     cub::DeviceSelect::Flagged(
@@ -97,21 +97,27 @@ void k_out_sampling(
         d_num_selected,
         m
     );
-    cudaDeviceSynchronize();
+    CUDA_CHECK(cudaDeviceSynchronize(), "Device synchronization failed");
 
     // Copy results back to host
     long h_num_selected = 0;
-    cudaMemcpy(&h_num_selected, d_num_selected,
-               sizeof(long), cudaMemcpyDeviceToHost);
+    CUDA_CHECK(cudaMemcpy(&h_num_selected, d_num_selected,
+               sizeof(long), cudaMemcpyDeviceToHost), "Copying d_num_selected to host failed");
+
+    std::cout << "Number of sampled edges: " << h_num_selected << std::endl;
 
     sampled_edges.resize(h_num_selected);
-    cudaMemcpy(sampled_edges.data(), d_out_edges,
+    CUDA_CHECK(cudaMemcpy(sampled_edges.data(), d_out_edges,
                h_num_selected * sizeof(uint64_t),
-               cudaMemcpyDeviceToHost);
+               cudaMemcpyDeviceToHost), "Copying d_out_edges to host failed");
     
+    for(auto &edge : sampled_edges) 
+        std::cout << "u: " << (edge >> 32) << ", v: " << (edge & 0xFFFFFFFF) << std::endl;
+    std::cout << std::endl;
+
     // Free temporary device memory
-    cudaFree(d_flags);
-    cudaFree(d_out_edges);
-    cudaFree(d_num_selected);
-    cudaFree(d_temp);
+    CUDA_CHECK(cudaFree(d_flags), "Freeing d_flags failed");
+    CUDA_CHECK(cudaFree(d_out_edges), "Freeing d_out_edges failed");
+    CUDA_CHECK(cudaFree(d_num_selected), "Freeing d_num_selected failed");
+    CUDA_CHECK(cudaFree(d_temp), "Freeing d_temp failed");
 }
