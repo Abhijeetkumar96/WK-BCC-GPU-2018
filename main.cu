@@ -47,10 +47,10 @@ int main(int argc, char* argv[]) {
         undirected_graph g(filename);
 
         int     num_vert    =   g.getNumVertices();
-        long    num_edges   =   g.getNumEdges() / 2;
+        long    num_edges   =   g.getNumEdges();
 
         std::cout << "Vertices: " << num_vert << std::endl;
-        std::cout << "Edges: " << num_edges << std::endl;
+        std::cout << "Edges: " << num_edges / 2 << std::endl;
 
         if (g_verbose) {
             std::cout << "\n\nOutputting CSR representation: \n";
@@ -72,10 +72,39 @@ int main(int argc, char* argv[]) {
             }
         }
 
+        // copy vertices and edges to device
+        long* d_row_offsets = nullptr;
+        int*  d_col_indices = nullptr;  
+
+        CUDA_CHECK(cudaMalloc(&d_row_offsets, (num_vert + 1) * sizeof(long)), "Allocating d_row_offsets failed");
+        CUDA_CHECK(cudaMemcpy(d_row_offsets, g.getVertices().data(),
+                              (num_vert + 1) * sizeof(long),
+                              cudaMemcpyHostToDevice), "Copying to d_row_offsets failed");  
+        
+        CUDA_CHECK(cudaMalloc(&d_col_indices, num_edges * sizeof(int)), "Allocating d_col_indices failed");
+        CUDA_CHECK(cudaMemcpy(d_col_indices, g.getEdges().data(),
+                              num_edges * sizeof(int),
+                              cudaMemcpyHostToDevice), "Copying to d_col_indices failed");  
+
         // Test k-out sampling
         std::cout << "\n\n========== K-OUT SAMPLING TEST ==========" << std::endl;
         int k = 5;  // Sample up to 5 edges per vertex
         std::cout << "Sampling up to " << k << " edges per vertex..." << std::endl;
+
+        // input: d_row_offsets, d_col_indices, num_vert, num_edges, k
+        // output: sampled edges on host
+        std::vector<uint64_t> sampled_edges;
+        
+        k_out_sampling(d_row_offsets, num_vert, num_edges, k, sampled_edges);
+        
+        // print the sampled edges
+        std::cout << "\nSampled Edges (" << sampled_edges.size() << "):\n";
+        for (size_t i = 0; i < sampled_edges.size() && i < 10; ++i) {
+            uint64_t edge = sampled_edges[i];
+            int u = edge >> 32;
+            int v = edge & 0xffffffffL;
+            std::cout << "(" << u << ", " << v << ") \n";
+        }   
 
     } catch (const std::runtime_error& e) {
         std::cerr << "Error: " << e.what() << std::endl;

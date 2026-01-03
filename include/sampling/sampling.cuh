@@ -3,18 +3,15 @@
 
 #include <vector>
 #include <cuda_runtime.h>
-
-/**
- * @brief Performs k-out sampling on a graph
- * 
- * @param d_row_offsets Device pointer to CSR row offsets
- * @param d_col_indices Device pointer to CSR column indices
- * @param n Number of vertices
- * @param m Number of edges
- * @param k Maximum number of edges to sample per vertex
- * @return Vector of sampled edges on host
- */
-std::vector<long> k_out_sampling(int* d_row_offsets, int* d_col_indices, 
-                                  int n, int m, int k);
+#include "utility/cuda_utility.cuh"
+// ============================================================================
+// Host Function: k-out Sampling Wrapper
+// ============================================================================ 
+void k_out_sampling(
+    long* d_row_offsets, 
+    int n, 
+    int m, 
+    int k, 
+    std::vector<uint64_t>& sampled_edges);
 
 #endif // SAMPLING_CUH

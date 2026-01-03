@@ -8,8 +8,10 @@
 // CUDA Kernel: k-out Sampling
 // ============================================================================
 __global__ 
-void k_out_sampling_kernel(int* row_offsets, int* col_indices, int* flags, 
-                           int n, int k) {
+void k_out_sampling_kernel(
+    long* row_offsets, 
+    int* flags, 
+    int n, int k) {
     
     int v = blockIdx.x * blockDim.x + threadIdx.x;
     if (v >= n) return;
@@ -29,21 +31,26 @@ void k_out_sampling_kernel(int* row_offsets, int* col_indices, int* flags,
 // ============================================================================
 // Host Function: k-out Sampling Wrapper
 // ============================================================================
-std::vector<long> k_out_sampling(int* d_row_offsets, int* d_col_indices, 
-                                  int n, int m, int k) {
+void k_out_sampling(
+    long* d_row_offsets, 
+    int n, 
+    int m, 
+    int k, 
+    std::vector<uint64_t>& sampled_edges) {
     
     // Allocate device memory for flags
     int* d_flags = nullptr;
-    cudaMalloc(&d_flags, m * sizeof(int));
-    cudaMemset(d_flags, 0, m * sizeof(int));
+    CUDA_CHECK(cudaMalloc(&d_flags, m * sizeof(int)), "Allocating d_flags failed");
+    CUDA_CHECK(cudaMemset(d_flags, 0, m * sizeof(int)), "Initializing d_flags failed");
 
     // Launch kernel to mark selected edges
-    int blockSize = 256;
+    int blockSize = 1024;
     int gridSize = (n + blockSize - 1) / blockSize;
+    
     k_out_sampling_kernel<<<gridSize, blockSize>>>(
-        d_row_offsets, d_col_indices, d_flags, n, k
+        d_row_offsets, d_flags, n, k
     );
-    cudaDeviceSynchronize();
+    CUDA_CHECK(cudaDeviceSynchronize(), "k_out_sampling_kernel launch failed");
 
     // Allocate device memory for output
     int* d_num_selected = nullptr;
@@ -84,25 +91,14 @@ std::vector<long> k_out_sampling(int* d_row_offsets, int* d_col_indices,
     cudaMemcpy(&h_num_selected, d_num_selected,
                sizeof(int), cudaMemcpyDeviceToHost);
 
-    std::vector<long> h_out_edges(h_num_selected);
-    cudaMemcpy(h_out_edges.data(), d_out_edges,
+    sampled_edges.resize(h_num_selected);
+    cudaMemcpy(sampled_edges.data(), d_out_edges,
                h_num_selected * sizeof(long),
                cudaMemcpyDeviceToHost);
-
-    // Print results
-    printf("\nSelected edges (%d out of %d):\n", h_num_selected, m);
-    for (int i = 0; i < h_num_selected && i < 10; ++i) {
-        printf("Edge %d\n", h_out_edges[i]);
-    }
-    if (h_num_selected > 10) {
-        printf("... and %d more edges\n", h_num_selected - 10);
-    }
-
-    // Cleanup
+    
+    // Free temporary device memory
     cudaFree(d_flags);
     cudaFree(d_out_edges);
     cudaFree(d_num_selected);
     cudaFree(d_temp);
-
-    return h_out_edges;
 }
