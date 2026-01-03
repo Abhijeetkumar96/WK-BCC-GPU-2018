@@ -111,7 +111,7 @@ int main(int argc, char* argv[]) {
         
         // print the sampled edges
         std::cout << "\nSampled Edges (" << sampled_edges.size() << "):\n";
-        for (size_t i = 0; i < sampled_edges.size() && i < 10; ++i) {
+        for (size_t i = 0; i < sampled_edges.size(); ++i) {
             uint64_t edge = sampled_edges[i];
             int u = edge >> 32;
             int v = edge & 0xffffffffL;
