@@ -7,12 +7,12 @@
 // ============================================================================
 // Host Function: k-out Sampling Wrapper
 // ============================================================================ 
-void k_out_sampling(
+uint64_t* k_out_sampling(
     long* d_row_offsets, 
     uint64_t* d_edgelist,
     int n, 
     int m, 
     int k, 
-    std::vector<uint64_t>& sampled_edges);
+    long& num_sampled_edges);
 
 #endif // SAMPLING_CUH

@@ -32,13 +32,12 @@ void k_out_sampling_kernel(
 // ============================================================================
 // Host Function: k-out Sampling Wrapper
 // ============================================================================
-void k_out_sampling(
+uint64_t* k_out_sampling(
     long* d_row_offsets, 
     uint64_t* d_edgelist,
     int n, 
     int m, 
-    int k, 
-    std::vector<uint64_t>& sampled_edges) {
+    int k, long& num_sampled_edges) {
     
     // Allocate device memory for flags
     int* d_flags = nullptr;
@@ -119,7 +118,7 @@ void k_out_sampling(
 
     std::cout << "Number of sampled edges: " << h_num_selected << std::endl;
 
-    sampled_edges.resize(h_num_selected);
+    std::vector<uint64_t> sampled_edges(h_num_selected);
     CUDA_CHECK(cudaMemcpy(sampled_edges.data(), d_out_edges,
                h_num_selected * sizeof(uint64_t),
                cudaMemcpyDeviceToHost), "Copying d_out_edges to host failed");
@@ -130,7 +129,9 @@ void k_out_sampling(
 
     // Free temporary device memory
     CUDA_CHECK(cudaFree(d_flags), "Freeing d_flags failed");
-    CUDA_CHECK(cudaFree(d_out_edges), "Freeing d_out_edges failed");
     CUDA_CHECK(cudaFree(d_num_selected), "Freeing d_num_selected failed");
     CUDA_CHECK(cudaFree(d_temp), "Freeing d_temp failed");
+    
+    num_sampled_edges = h_num_selected;
+    return d_out_edges;
 }

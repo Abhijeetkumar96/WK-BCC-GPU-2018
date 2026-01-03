@@ -98,25 +98,32 @@ int main(int argc, char* argv[]) {
         std::cout << "Sampling up to " << k << " edges per vertex..." << std::endl;
 
         // input: d_row_offsets, d_col_indices, num_vert, num_edges, k
-        // output: sampled edges on host
-        std::vector<uint64_t> sampled_edges;
-        
-        k_out_sampling(
+        // output: sampled edges on device
+        long num_sampled_edges = 0;
+        uint64_t* sampled_edges = k_out_sampling(
             d_row_offsets, 
             d_edgelist,
             num_vert, 
             num_edges, 
-            k, 
-            sampled_edges);
+            k, num_sampled_edges);
         
         // print the sampled edges
-        std::cout << "\nSampled Edges (" << sampled_edges.size() << "):\n";
-        for (size_t i = 0; i < sampled_edges.size(); ++i) {
-            uint64_t edge = sampled_edges[i];
-            int u = edge >> 32;
-            int v = edge & 0xffffffffL;
-            std::cout << "(" << u << ", " << v << ") \n";
-        }   
+        if (g_verbose) {
+            std::vector<uint64_t> h_sampled_edges(num_edges);
+            CUDA_CHECK(cudaMemcpy(h_sampled_edges.data(), sampled_edges,
+                                  num_sampled_edges * sizeof(uint64_t),
+                                  cudaMemcpyDeviceToHost), "Copying sampled edges to host failed");
+
+            std::cout << "\nSampled Edges:\n";
+            for (size_t i = 0; i < h_sampled_edges.size(); ++i) {
+                uint64_t edge = h_sampled_edges[i];
+                if (edge != 0) { // assuming unselected edges are marked as 0
+                    int u = edge >> 32;
+                    int v = edge & 0xffffffffL;
+                    std::cout << "(" << u << ", " << v << ") \n";
+                }
+            }
+        }
 
     } catch (const std::runtime_error& e) {
         std::cerr << "Error: " << e.what() << std::endl;
