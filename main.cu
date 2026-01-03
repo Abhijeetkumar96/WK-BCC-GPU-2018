@@ -36,7 +36,7 @@ int main(int argc, char* argv[]) {
 
     try {
         std::string filename = argv[1];
-        bool g_verbose = false;  // Set to true to enable verbose output
+        bool g_verbose = true;  // Set to true to enable verbose output
         
         std::cout << "\nReading " << get_file_extension(filename) << " file." << std::endl << std::endl;
         undirected_graph g(filename);
@@ -55,15 +55,13 @@ int main(int argc, char* argv[]) {
             g.print_edgelist();
 
             // print the exact csr arrays (offset and edges)
-            const std::vector<long>& vertices = g.getVerticesArray();
-            const std::vector<int>& edges = g.getEdgesArray();
             std::cout << "\nVertices array: \n";
             for (size_t i = 0; i < vertices.size(); ++i) {
-                std::cout << vertices[i] << " ";        
+                std::cout << g.vertices[i] << " ";        
             }
             std::cout << "\n\nEdges array: \n";
             for (size_t i = 0; i < edges.size(); ++i) {
-                std::cout << edges[i] << " ";
+                std::cout << g.edges[i] << " ";
             }
         }
 
