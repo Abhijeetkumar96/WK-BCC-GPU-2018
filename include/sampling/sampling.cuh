@@ -9,6 +9,7 @@
 // ============================================================================ 
 void k_out_sampling(
     long* d_row_offsets, 
+    uint64_t* d_edgelist,
     int n, 
     int m, 
     int k, 

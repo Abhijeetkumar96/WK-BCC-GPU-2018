@@ -33,6 +33,7 @@ void k_out_sampling_kernel(
 // ============================================================================
 void k_out_sampling(
     long* d_row_offsets, 
+    uint64_t* d_edgelist,
     int n, 
     int m, 
     int k, 
@@ -53,19 +54,19 @@ void k_out_sampling(
     CUDA_CHECK(cudaDeviceSynchronize(), "k_out_sampling_kernel launch failed");
 
     // Allocate device memory for output
-    int* d_num_selected = nullptr;
-    long* d_out_edges = nullptr;
+    long* d_num_selected = nullptr;
+    uint64_t* d_out_edges = nullptr;
     void* d_temp = nullptr;
 
-    cudaMalloc(&d_num_selected, sizeof(int));
-    cudaMalloc(&d_out_edges, m * sizeof(long));
-    cudaMemset(d_num_selected, 0, sizeof(int));
+    cudaMalloc(&d_num_selected, sizeof(long));
+    cudaMalloc(&d_out_edges, m * sizeof(uint64_t));
+    cudaMemset(d_num_selected, 0, sizeof(long));
 
     // Determine temporary storage requirements
     size_t temp_bytes = 0;
     cub::DeviceSelect::Flagged(
         d_temp, temp_bytes,
-        d_col_indices,
+        d_edgelist,
         d_flags,
         d_out_edges,
         d_num_selected,
@@ -78,7 +79,7 @@ void k_out_sampling(
     // Perform the selection
     cub::DeviceSelect::Flagged(
         d_temp, temp_bytes,
-        d_col_indices,
+        d_edgelist,
         d_flags,
         d_out_edges,
         d_num_selected,

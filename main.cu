@@ -86,6 +86,12 @@ int main(int argc, char* argv[]) {
                               num_edges * sizeof(int),
                               cudaMemcpyHostToDevice), "Copying to d_col_indices failed");  
 
+        uint64_t* d_edgelist = nullptr;
+        CUDA_CHECK(cudaMalloc(&d_edgelist, num_edges * sizeof(uint64_t)), "Allocating d_edgelist failed");
+        CUDA_CHECK(cudaMemcpy(d_edgelist, g.getEdges().data(),
+                              num_edges * sizeof(uint64_t),
+                              cudaMemcpyHostToDevice), "Copying to d_edgelist failed");  
+
         // Test k-out sampling
         std::cout << "\n\n========== K-OUT SAMPLING TEST ==========" << std::endl;
         int k = 5;  // Sample up to 5 edges per vertex
@@ -95,7 +101,13 @@ int main(int argc, char* argv[]) {
         // output: sampled edges on host
         std::vector<uint64_t> sampled_edges;
         
-        k_out_sampling(d_row_offsets, num_vert, num_edges, k, sampled_edges);
+        k_out_sampling(
+            d_row_offsets, 
+            d_edgelist,
+            num_vert, 
+            num_edges, 
+            k, 
+            sampled_edges);
         
         // print the sampled edges
         std::cout << "\nSampled Edges (" << sampled_edges.size() << "):\n";
