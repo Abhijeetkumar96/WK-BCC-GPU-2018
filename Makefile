@@ -1,13 +1,13 @@
 # CUDA Compiler and Flags
 NVCC := nvcc
-CUDAFLAGS := -arch=sm_75 -std=c++17 -O2
+CUDAFLAGS := -arch=sm_89 -std=c++17 -O3 
 INCLUDES := -I./include
 LIBS := 
 
 # Directories
 SRC_DIR := src
 OBJ_DIR := build
-BIN_DIR := .
+BIN_DIR := bin
 INCLUDE_DIR := include
 
 # Source files and object files
@@ -22,8 +22,12 @@ all: $(TARGET)
 $(OBJ_DIR):
 	@mkdir -p $(OBJ_DIR)
 
+# Create bin directory
+$(BIN_DIR):
+	@mkdir -p $(BIN_DIR)
+
 # Link executable
-$(TARGET): $(OBJECTS)
+$(TARGET): $(OBJECTS) | $(BIN_DIR)
 	@echo "Linking $@..."
 	$(NVCC) $(CUDAFLAGS) $(OBJECTS) -o $@ $(LIBS)
 	@echo "Build complete: $@"
