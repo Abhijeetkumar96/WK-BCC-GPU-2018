@@ -52,9 +52,15 @@ void undirected_graph::readEdgeList() {
     for(long i = 0; i < numEdges; ++i) {
         inFile >> u >> v;
         adjlist[u].push_back(v);
-            edgelist[ctr] = (long)u << 32  | ( (long)v & 0xffffffffL );
-            ctr++;
     }
+
+    for(int i = 0; i < numVert; ++i) {
+        for(size_t j = 0; j < adjlist[i].size(); ++j) {
+            int dest = adjlist[i][j];
+            edgelist[ctr++] = (long)i << 32  | ( (long)dest & 0xffffffffL );
+        }
+    }
+
     assert(ctr == numEdges);
     create_csr(adjlist);
 }
