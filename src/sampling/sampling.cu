@@ -74,6 +74,19 @@ void k_out_sampling(
     CUDA_CHECK(cudaMalloc(&d_out_edges, m * sizeof(uint64_t)), "Allocating d_out_edges failed");
     CUDA_CHECK(cudaMemset(d_num_selected, 0, sizeof(long)), "Initializing d_num_selected failed");
 
+
+    // print the input and output edgelist for debugging
+    #ifdef DEBUG
+        std::vector<uint64_t> h_edgelist(m);
+        cudaMemcpy(h_edgelist.data(), d_edgelist, m * sizeof(uint64_t), cudaMemcpyDeviceToHost);
+        std::cout << "Input Edgelist: \n"; 
+        for (int i = 0; i < m; ++i) {
+            uint64_t edge = h_edgelist[i];
+            std::cout << "u: " << (edge >> 32) << ", v: " << (edge & 0xFFFFFFFF) << std::endl;
+        }
+        std::cout << std::endl;
+    #endif  
+
     // Determine temporary storage requirements
     size_t temp_bytes = 0;
     cub::DeviceSelect::Flagged(
