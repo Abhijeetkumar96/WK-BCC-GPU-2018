@@ -8,7 +8,7 @@
 #include <algorithm>
 #include <cuda_runtime.h>
 
-#include "connected_components.cuh"
+#include "utility/connected_components.cuh"
 
 __global__
 void initialise(int* parent, int n) {
