@@ -56,12 +56,14 @@ int main(int argc, char* argv[]) {
 
             // print the exact csr arrays (offset and edges)
             std::cout << "\nVertices array: \n";
+            const auto& vertices = g.getVertices();
             for (size_t i = 0; i < vertices.size(); ++i) {
-                std::cout << g.vertices[i] << " ";        
+                std::cout << vertices[i] << " ";        
             }
             std::cout << "\n\nEdges array: \n";
+            const auto& edges = g.getEdges();
             for (size_t i = 0; i < edges.size(); ++i) {
-                std::cout << g.edges[i] << " ";
+                std::cout << edges[i] << " ";
             }
         }
 
