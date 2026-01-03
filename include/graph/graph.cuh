@@ -38,6 +38,11 @@ public:
     const std::vector<int>& getEdges() const {
         return edges;
     }
+
+    // Getter for edgelist
+    const std::vector<uint64_t>& getEdgeList() const {
+        return edgelist;
+    }
     
     std::string getFilename() const {
         return filepath.filename().string();

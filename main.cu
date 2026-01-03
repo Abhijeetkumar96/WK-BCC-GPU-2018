@@ -88,7 +88,7 @@ int main(int argc, char* argv[]) {
 
         uint64_t* d_edgelist = nullptr;
         CUDA_CHECK(cudaMalloc(&d_edgelist, num_edges * sizeof(uint64_t)), "Allocating d_edgelist failed");
-        CUDA_CHECK(cudaMemcpy(d_edgelist, g.getEdges().data(),
+        CUDA_CHECK(cudaMemcpy(d_edgelist, g.getEdgeList().data(),
                               num_edges * sizeof(uint64_t),
                               cudaMemcpyHostToDevice), "Copying to d_edgelist failed");  
 
