@@ -1,7 +1,7 @@
 # Compiled objects and executables
 *.o
 *.obj
-*.exe
+bin/
 *.out
 *.a
 *.so

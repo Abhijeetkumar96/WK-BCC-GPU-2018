@@ -53,6 +53,18 @@ int main(int argc, char* argv[]) {
 
             std::cout << "\n\nEdgeList:\n";
             g.print_edgelist();
+
+            // print the exact csr arrays (offset and edges)
+            const std::vector<long>& vertices = g.getVerticesArray();
+            const std::vector<int>& edges = g.getEdgesArray();
+            std::cout << "\nVertices array: \n";
+            for (size_t i = 0; i < vertices.size(); ++i) {
+                std::cout << vertices[i] << " ";        
+            }
+            std::cout << "\n\nEdges array: \n";
+            for (size_t i = 0; i < edges.size(); ++i) {
+                std::cout << edges[i] << " ";
+            }
         }
 
     } catch (const std::runtime_error& e) {
