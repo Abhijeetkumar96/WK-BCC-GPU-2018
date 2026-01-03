@@ -110,16 +110,10 @@ void undirected_graph::create_csr(const std::vector<std::vector<int>>& adjlist) 
         edges.insert(edges.end(), adjlist[i].begin(), adjlist[i].end());
         vertices.push_back(edges.size());
     }
-
-    long max_degree = 0;
 }
 
 void undirected_graph::csr_to_coo() {
-
-    size_t bytes = (numEdges) * sizeof(uint64_t);
-
     edgelist.resize(numEdges);
-
     long ctr = 0;
 
     for (int i = 0; i < numVert; ++i) {
