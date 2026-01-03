@@ -52,18 +52,6 @@ inline void printMemoryInfo(const std::string& message) {
         << total_db / (1024.0 * 1024.0) << " MB" << std::endl;
 }
 
-inline void cuda_init(int device) {
-    // Set the CUDA device
-    CUDA_CHECK(cudaSetDevice(device), "Unable to set device ");
-    cudaGetDevice(&device); // Get current device
-
-    cudaDeviceProp deviceProp;
-    cudaGetDeviceProperties(&deviceProp, device);
-
-    cudaFree(0);
-
-    maxThreadsPerBlock = deviceProp.maxThreadsPerBlock;
-}
 
 inline bool CompareDeviceResults(int *host_data, int *device_data, int num_items, bool verbose, cudaStream_t stream) {
     int *device_data_host = new int[num_items];
@@ -166,31 +154,6 @@ inline void WriteDeviceEdgeList(const int *device_u, const int *device_v, size_t
     delete[] host_v;
 
     std::cout <<"Writing to file over.\n";
-}
-
-inline void WriteParentArray(const int *d_parent, size_t num_vert, cudaStream_t stream = 0) {
-    std::cout <<"Started writing to file :\n";
-    std::string filename = "parent_array.txt";
-    std::ofstream outFile(filename);
-    
-    if(!outFile) {
-        std::cerr <<"Unable to create file.\n";
-        exit(0);
-    }
-
-    // std::cout << std::endl << "Edge List:" << std::endl;
-    int *h_parent = new int[num_vert];
-
-    cudaMemcpyAsync(h_parent, d_parent, num_vert * sizeof(int), cudaMemcpyDeviceToHost, stream);
-    cudaStreamSynchronize(stream);
-
-    for (size_t i = 0; i < num_vert; ++i) {
-        outFile << h_parent[i] <<", ";
-    }
-
-    delete[] h_parent;
-
-    std::cout <<"Writing to file over." << std::endl;
 }
 
 // Function to print edge list from std::vector
