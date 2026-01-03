@@ -88,13 +88,13 @@ void k_out_sampling(
     cudaDeviceSynchronize();
 
     // Copy results back to host
-    int h_num_selected = 0;
+    long h_num_selected = 0;
     cudaMemcpy(&h_num_selected, d_num_selected,
-               sizeof(int), cudaMemcpyDeviceToHost);
+               sizeof(long), cudaMemcpyDeviceToHost);
 
     sampled_edges.resize(h_num_selected);
     cudaMemcpy(sampled_edges.data(), d_out_edges,
-               h_num_selected * sizeof(long),
+               h_num_selected * sizeof(uint64_t),
                cudaMemcpyDeviceToHost);
     
     // Free temporary device memory
