@@ -1,6 +1,5 @@
 #include <fstream>
 #include <cassert>
-#include <omp.h>
 #include <cuda_runtime.h>
 
 #include "graph/graph.cuh"
@@ -44,10 +43,8 @@ void undirected_graph::readEdgeList() {
     inFile >> numVert >> numEdges;
 
     // Allocate host pinned memories
-    size_t bytes = (numEdges/2) * sizeof(int);
-
-    src = new int[numEdges/2];
-    dest = new int[numEdges/2];
+    
+    edgelist.resize(numEdges);
 
     long ctr = 0;
     std::vector<std::vector<int>> adjlist(numVert);
@@ -55,13 +52,10 @@ void undirected_graph::readEdgeList() {
     for(long i = 0; i < numEdges; ++i) {
         inFile >> u >> v;
         adjlist[u].push_back(v);
-        if(u < v) {
-            src[ctr] = u;
-            dest[ctr] = v;
+            edgelist[ctr] = (long)u << 32  | ( (long)v & 0xffffffffL );
             ctr++;
-        }
     }
-    assert(ctr == numEdges/2);
+    assert(ctr == numEdges);
     create_csr(adjlist);
 }
 
