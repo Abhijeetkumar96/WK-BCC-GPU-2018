@@ -28,15 +28,6 @@ public:
     long getNumEdges() const {
         return numEdges;
     }
-    // Getter for max_degree_vert
-    int getMaxDegreeVert() const {
-        return max_degree_vert;
-    }
-
-    // Getter for avg_out_degree
-    double getAvgOutDegree() const {
-        return avg_out_degree;
-    }
 
     // Getter for the vectors
     const std::vector<long>& getVertices() const {
@@ -46,15 +37,7 @@ public:
     const std::vector<int>& getEdges() const {
         return edges;
     }
-    // Getter for src
-    const int* getSrc() const {
-        return src;
-    }
-    // Getter for dest
-    const int* getDest() const {
-        return dest;
-    }
-
+    
     std::string getFilename() const {
         return filepath.filename().string();
     }
