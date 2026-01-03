@@ -15,7 +15,12 @@
 //---------------------------------------------------------------------
 // Sampling utilities
 //---------------------------------------------------------------------
-#include "sampling/sampling.cuh" 
+#include "sampling/sampling.cuh"
+
+//---------------------------------------------------------------------
+// Connected Components
+//---------------------------------------------------------------------
+#include "utility/connected_components.cuh" 
 
 //---------------------------------------------------------------------
 // Utility Functions
@@ -27,6 +32,8 @@ std::string get_file_extension(const std::string& filename) {
     }
     return filename.substr(dot_pos + 1);
 }
+
+
 
 //---------------------------------------------------------------------
 // Main
@@ -124,6 +131,10 @@ int main(int argc, char* argv[]) {
                 }
             }
         }
+
+        // Connected Components
+        std::cout << "\n\n========== CONNECTED COMPONENTS TEST ==========" << std::endl;
+        connected_comp(num_edges, d_edgelist, num_vert);
 
     } catch (const std::runtime_error& e) {
         std::cerr << "Error: " << e.what() << std::endl;
