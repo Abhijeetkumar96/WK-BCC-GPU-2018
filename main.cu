@@ -134,7 +134,7 @@ int main(int argc, char* argv[]) {
 
         // Connected Components
         std::cout << "\n\n========== CONNECTED COMPONENTS TEST ==========" << std::endl;
-        connected_comp(num_edges, d_edgelist, num_vert);
+        connected_comp(num_edges, sampled_edges, num_vert);
 
     } catch (const std::runtime_error& e) {
         std::cerr << "Error: " << e.what() << std::endl;
