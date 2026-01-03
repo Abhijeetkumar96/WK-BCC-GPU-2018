@@ -11,7 +11,7 @@ BIN_DIR := bin
 INCLUDE_DIR := include
 
 # Source files and object files
-CUDA_SOURCES := main.cu $(wildcard $(SRC_DIR)/graph/*.cu)
+CUDA_SOURCES := main.cu $(wildcard $(SRC_DIR)/graph/*.cu) $(wildcard $(SRC_DIR)/sampling/*.cu)
 OBJECTS := $(addprefix $(OBJ_DIR)/,$(notdir $(CUDA_SOURCES:.cu=.o)))
 TARGET := $(BIN_DIR)/main
 
@@ -38,6 +38,10 @@ $(OBJ_DIR)/%.o: %.cu | $(OBJ_DIR)
 	$(NVCC) $(CUDAFLAGS) $(INCLUDES) -c $< -o $@
 
 $(OBJ_DIR)/%.o: $(SRC_DIR)/graph/%.cu | $(OBJ_DIR)
+	@echo "Compiling $<..."
+	$(NVCC) $(CUDAFLAGS) $(INCLUDES) -c $< -o $@
+
+$(OBJ_DIR)/%.o: $(SRC_DIR)/sampling/%.cu | $(OBJ_DIR)
 	@echo "Compiling $<..."
 	$(NVCC) $(CUDAFLAGS) $(INCLUDES) -c $< -o $@
 

@@ -10,7 +10,12 @@
 //---------------------------------------------------------------------
 // Graph data-structure
 //---------------------------------------------------------------------
-#include "graph/graph.cuh" 
+#include "graph/graph.cuh"
+
+//---------------------------------------------------------------------
+// Sampling utilities
+//---------------------------------------------------------------------
+#include "sampling/sampling.cuh" 
 
 //---------------------------------------------------------------------
 // Utility Functions
@@ -66,6 +71,11 @@ int main(int argc, char* argv[]) {
                 std::cout << edges[i] << " ";
             }
         }
+
+        // Test k-out sampling
+        std::cout << "\n\n========== K-OUT SAMPLING TEST ==========" << std::endl;
+        int k = 5;  // Sample up to 5 edges per vertex
+        std::cout << "Sampling up to " << k << " edges per vertex..." << std::endl;
 
     } catch (const std::runtime_error& e) {
         std::cerr << "Error: " << e.what() << std::endl;
