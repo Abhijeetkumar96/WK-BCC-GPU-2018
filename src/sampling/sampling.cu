@@ -105,7 +105,7 @@ void remove_duplicates(
     CUDA_CHECK(status, "Cub DeviceSelect::Unique failed");
     CUDA_CHECK(cudaFree(temp_ptr), "Freeing temp storage for Unique failed");   
     // Copy back the number of unique edges
-    long h_num_unique = 0;
+    h_num_unique = 0;
     CUDA_CHECK(cudaMemcpy(&h_num_unique, d_num_unique,
                sizeof(long), cudaMemcpyDeviceToHost), "Copying d_num_unique to host failed");
     
