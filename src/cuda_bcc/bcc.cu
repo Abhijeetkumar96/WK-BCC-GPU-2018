@@ -34,12 +34,13 @@ int GPU_BiCC(long numEdges, uint64_t* d_edgelist, int numVert) {
 	
 	std::cout << "\nGenerating CSR and unique edgelist...\n";
 	// 1. csr representation of the graph
-	// d_vector<long> d_vertices(numVert + 1);
-    // d_vector<int> d_edges(numEdges);
+	d_vector<long> d_vertices(numVert + 1);
+    d_vector<int> d_edges(numEdges);
 
     // 2. unique edgelist representation of the graph (u > v)
-    // d_vector<int> d_U(numEdges/2);
-    // d_vector<int> d_V(numEdges/2);
+    d_vector<int> d_U(numEdges/2);
+    d_vector<int> d_V(numEdges/2);
+	
 	gpu_csr(numEdges, d_edgelist, numVert, 
 		d_vertices.get(), d_edges.get(), d_U.get(), d_V.get());
 
