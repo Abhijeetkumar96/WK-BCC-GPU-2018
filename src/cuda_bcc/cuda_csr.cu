@@ -7,6 +7,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <filesystem>
+#include <cassert>
 
 //---------------------------------------------------------------------
 // CUDA Libraries
@@ -82,9 +83,6 @@ void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert) {
 	d_vector<long> d_vertices(numVert + 1);
 	d_vector<int> d_edges(numEdges);
 
-	// 2. unique edgelist with u > v
-	d_vector<int> d_U(numEdges);
-	d_vector<int> d_V(numEdges);
     std::cout << "Generating CSR on GPU..." << std::endl;
 
     // 1.1. Unpack edgelist into two arrays
@@ -163,9 +161,7 @@ void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert) {
     long h_num_selected = 0;
     CUDA_CHECK(cudaMemcpy(&h_num_selected, d_num_selected.get(), sizeof(long), cudaMemcpyDeviceToHost), "Copying num_selected failed");
 
-    std::assert(h_num_selected == numEdges/2);
-    std::cout << "Number of unique edges (u > v): " << h_num_selected << std::endl;
-    
+    assert(h_num_selected == numEdges/2);
     d_vector<int> d_U(numEdges/2);
     d_vector<int> d_V(numEdges/2);
 
