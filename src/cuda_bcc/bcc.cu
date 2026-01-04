@@ -12,15 +12,6 @@
 // ====[ Start of cuda_bcc Code ]====
 int GPU_BiCC(long numEdges, uint64_t* d_edgelist, int numVert) {
 	
-	// two outputs: 
-	// 1. csr representation of the graph
-	d_vector<long> d_vertices(numVert + 1);
-	d_vector<int> d_edges(numEdges);
-
-	// 2. unique edgelist with u > v
-	d_vector<int> d_U(numEdges);
-	d_vector<int> d_V(numEdges);
-
 	bool g_verbose = true;
 	
 	// print the sampled edges
@@ -42,11 +33,7 @@ int GPU_BiCC(long numEdges, uint64_t* d_edgelist, int numVert) {
 	}
 	
 	std::cout << "\nGenerating CSR and unique edgelist...\n";
-	gpu_csr(
-	numEdges, d_edgelist, numVert,
-	d_vertices.get(), d_edges.get(), 
-	d_U.get(), d_V.get()
-	);
+	gpu_csr(numEdges, d_edgelist, numVert);
 	
 	if(g_verbose) {
 		std::vector<long> h_vertices(numVert + 1);
