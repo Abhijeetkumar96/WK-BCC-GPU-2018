@@ -18,9 +18,10 @@
 #include "sampling/sampling.cuh"
 
 //---------------------------------------------------------------------
-// Connected Components
+// BiConnected Components Utilities
 //---------------------------------------------------------------------
 #include "utility/connected_components.cuh" 
+#include "cuda_bcc/bcc.cuh"
 
 //---------------------------------------------------------------------
 // Utility Functions
