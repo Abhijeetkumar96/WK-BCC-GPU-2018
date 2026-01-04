@@ -253,6 +253,9 @@ public:
     // Get the raw pointer.
     T* get() const { return ptr_; }
 
+    // Get the size of the allocated array.
+    size_t size() const { return count_; }
+
     // Release ownership so the raw pointer is returned and will not be freed.
     T* release() {
         T* temp = ptr_;

@@ -1,8 +1,6 @@
 //---------------------------------------------------------------------
 // Utility Functions
 //---------------------------------------------------------------------
-#include "utility/timer.hpp"
-#include "utility/utility.hpp"
 #include "utility/cuda_utility.cuh"
 #include "extern_bcc/bcg_memory_utils.cuh"
 
