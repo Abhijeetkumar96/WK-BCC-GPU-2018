@@ -143,7 +143,7 @@ uint64_t* k_out_sampling(
     cuda_memory_manager& bcc_mem) {
     
     // Allocate device memory for flags
-    int* d_flags = bcc_mem.d_flags.get();
+    int* d_flags = bcc_mem.d_flags;
 
     // Launch kernel to mark selected edges
     int blockSize = 1024;

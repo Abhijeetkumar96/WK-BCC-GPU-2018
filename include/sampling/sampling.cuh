@@ -14,6 +14,6 @@ uint64_t* k_out_sampling(
     int num_vert, 
     int num_edges, 
     int k, long& num_sampled_edges,
-    cuda_memory_manager& bcc_mem)
+    cuda_memory_manager& bcc_mem);
 
 #endif // SAMPLING_CUH
