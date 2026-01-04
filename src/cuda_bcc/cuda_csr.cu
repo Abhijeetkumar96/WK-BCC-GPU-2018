@@ -121,7 +121,7 @@ void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert,
         std::vector<int> h_U_tmp(numEdges);
         std::vector<int> h_V_tmp(numEdges);
         
-        CUDA_CHECK(cudaMemcpy(h_U_tmp.data(), d_U_tmp.get(),
+        CUDA_CHECK(cudaMemcpy(h_U_tmp.data(), d_U_tmp,
             numEdges * sizeof(int),
             cudaMemcpyDeviceToHost), "Copying d_U_tmp to host failed");
         
@@ -153,7 +153,7 @@ void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert,
         nullptr, 
         temp_storage_bytes,
         d_edgelist, 
-        d_flags.get(),
+        d_flags,
         d_edgelist_tmp.get(), 
         d_num_selected.get(),
         numEdges);
@@ -163,7 +163,7 @@ void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert,
         d_temp_storage, 
         temp_storage_bytes,
         d_edgelist, 
-        d_flags.get(), 
+        d_flags, 
         d_edgelist_tmp.get(), 
         d_num_selected.get(), 
         numEdges);
@@ -182,7 +182,7 @@ void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert,
         d_edgelist_tmp.get(),
         d_U, 
         d_V, 
-        d_flags.get(), 
+        d_flags, 
         h_num_selected);
     CUDA_CHECK(cudaDeviceSynchronize(), "Unpacking selected edgelist failed");
 
