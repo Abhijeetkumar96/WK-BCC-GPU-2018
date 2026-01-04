@@ -125,55 +125,93 @@ void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert) {
         }   
     #endif
         
-    // d_vector<uint64_t> d_edgelist_tmp(numEdges);
+    d_vector<uint64_t> d_edgelist_tmp(numEdges);
 
-	// // Launch the kernel to compute offsets
-	// long numBlocks = (numEdges + maxThreadsPerBlock - 1) / maxThreadsPerBlock;
-    // cal_offset<<<numBlocks, maxThreadsPerBlock>>>(
-	// 	numVert, numEdges, d_U_tmp.get(), d_vertices);
-    // CUDA_CHECK(cudaGetLastError(), "cal_offset kernel launch failed");
+	// Launch the kernel to compute offsets
+	long numBlocks = (numEdges + maxThreadsPerBlock - 1) / maxThreadsPerBlock;
+    cal_offset<<<numBlocks, maxThreadsPerBlock>>>(
+		numVert, numEdges, d_U_tmp.get(), d_vertices);
+    CUDA_CHECK(cudaGetLastError(), "cal_offset kernel launch failed");
 
-    // // Select unique edges using CUB
-    // size_t temp_storage_bytes = 0;
-    // void* d_temp_storage = nullptr;
-    // d_vector<long> d_num_selected(1);
+    // Select unique edges using CUB
+    size_t temp_storage_bytes = 0;
+    void* d_temp_storage = nullptr;
+    d_vector<long> d_num_selected(1);
     
-    // cub::DeviceSelect::Flagged(
-    //     nullptr, 
-    //     temp_storage_bytes,
-    //     d_edgelist, 
-    //     d_flags.get(),
-    //     d_edgelist_tmp.get(), 
-    //     d_num_selected.get(),
-    //     numEdges);
-    // CUDA_CHECK(cudaMalloc(&d_temp_storage, temp_storage_bytes), "Allocating temp storage failed");
+    cub::DeviceSelect::Flagged(
+        nullptr, 
+        temp_storage_bytes,
+        d_edgelist, 
+        d_flags.get(),
+        d_edgelist_tmp.get(), 
+        d_num_selected.get(),
+        numEdges);
+    CUDA_CHECK(cudaMalloc(&d_temp_storage, temp_storage_bytes), "Allocating temp storage failed");
     
-    // cub::DeviceSelect::Flagged(
-    //     d_temp_storage, 
-    //     temp_storage_bytes,
-    //     d_edgelist, 
-    //     d_flags.get(), 
-    //     d_edgelist_tmp.get(), 
-    //     d_num_selected.get(), 
-    //     numEdges);
+    cub::DeviceSelect::Flagged(
+        d_temp_storage, 
+        temp_storage_bytes,
+        d_edgelist, 
+        d_flags.get(), 
+        d_edgelist_tmp.get(), 
+        d_num_selected.get(), 
+        numEdges);
 
-    // CUDA_CHECK(cudaDeviceSynchronize(), "DeviceSelect failed");
+    CUDA_CHECK(cudaDeviceSynchronize(), "DeviceSelect failed");
 
-    // // Copy number of selected edges
-    // long h_num_selected = 0;
-    // CUDA_CHECK(cudaMemcpy(&h_num_selected, d_num_selected.get(), sizeof(long), cudaMemcpyDeviceToHost), "Copying num_selected failed");
+    // Copy number of selected edges
+    long h_num_selected = 0;
+    CUDA_CHECK(cudaMemcpy(&h_num_selected, d_num_selected.get(), sizeof(long), cudaMemcpyDeviceToHost), "Copying num_selected failed");
 
-    // // Unpack the selected edges
-    // long blocksPerGrid2 = (h_num_selected + maxThreadsPerBlock - 1) / maxThreadsPerBlock;
-    // unpackPairs<<<blocksPerGrid2, maxThreadsPerBlock>>>(
-    //     d_edgelist_tmp.get(),
-    //     d_U, 
-    //     d_V, 
-    //     d_flags.get(), 
-    //     h_num_selected);
-    // CUDA_CHECK(cudaDeviceSynchronize(), "Unpacking selected edgelist failed");
+    // Unpack the selected edges
+    long blocksPerGrid2 = (h_num_selected + maxThreadsPerBlock - 1) / maxThreadsPerBlock;
+    unpackPairs<<<blocksPerGrid2, maxThreadsPerBlock>>>(
+        d_edgelist_tmp.get(),
+        d_U, 
+        d_V, 
+        d_flags.get(), 
+        h_num_selected);
+    CUDA_CHECK(cudaDeviceSynchronize(), "Unpacking selected edgelist failed");
 
-    // CUDA_CHECK(cudaFree(d_temp_storage), "Freeing temp storage failed");
+    CUDA_CHECK(cudaFree(d_temp_storage), "Freeing temp storage failed");
+
+    #ifdef DEBUG
+        // print csr representation
+		std::vector<long> h_vertices(numVert + 1);
+		std::vector<int> h_edges(numEdges);
+
+		CUDA_CHECK(cudaMemcpy(h_vertices.data(), d_vertices.get(),
+			(numVert + 1) * sizeof(long),
+			cudaMemcpyDeviceToHost), "Copying d_vertices to host failed");
+
+		CUDA_CHECK(cudaMemcpy(h_edges.data(), d_edges.get(),
+			numEdges * sizeof(int),
+			cudaMemcpyDeviceToHost), "Copying d_edges to host failed");
+
+		std::cout << "\nCSR Representation:\n";
+		for (int i = 0; i < numVert; ++i) {
+			std::cout << "Vertex " << i << ": ";
+			for (long j = h_vertices[i]; j < h_vertices[i + 1]; ++j) {
+				std::cout << h_edges[j] << " ";
+			}
+			std::cout << "\n";
+		}
+
+		// print unique edgelist
+		std::vector<int> h_U(d_U.size());
+		std::vector<int> h_V(d_V.size());
+
+		CUDA_CHECK(cudaMemcpy(h_U.data(), d_U.get(),
+			d_U.size() * sizeof(int),
+			cudaMemcpyDeviceToHost), "Copying d_U to host failed");
+		CUDA_CHECK(cudaMemcpy(h_V.data(), d_V.get(),
+			d_V.size() * sizeof(int),
+			cudaMemcpyDeviceToHost), "Copying d_V to host failed");
+		std::cout << "\nUnique Edgelist (u > v):\n";
+		for (size_t i = 0; i < d_U.size(); ++i) {
+			std::cout << "(" << h_U[i] << ", " << h_V[i] << ") \n";
+		}
+	#endif
 
 }
 
