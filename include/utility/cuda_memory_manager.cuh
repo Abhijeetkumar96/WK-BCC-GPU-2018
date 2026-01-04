@@ -10,8 +10,13 @@ public:
     int k;
 
     int* d_flags = nullptr;
+    uint64_t* d_out_edges = nullptr;
+    uint64_t* d_out_edges_dup = nullptr;
+    uint64_t* d_out_edges_unique = nullptr;
+
     // Constructor / Destructor
     cuda_memory_manager(int num_vert_, long num_edges_, int k_);
+    ~cuda_memory_manager();
 };
 
 #endif // CUDA_MEMORY_MANAGER_H

@@ -81,7 +81,7 @@ void remove_duplicates(
     CUDA_CHECK(cudaFree(temp_ptr), "Freeing temp storage for SortKeys failed");
     
     // Now remove duplicates
-    CUDA_CHECK(cudaMalloc(&d_out, num_edges * sizeof(uint64_t)), "Allocating d_out for unique edges failed");        
+    
     long* d_num_unique = nullptr;
     
     CUDA_CHECK(cudaMalloc(&d_num_unique, sizeof(long)), "Allocating d_num_unique failed");        
@@ -134,7 +134,7 @@ void remove_duplicates(
 // output: sampled edges on device containing duplicates
 // e.g. For (0,1), I have (1, 0) as well.
 // ============================================================================
-uint64_t* k_out_sampling(
+void k_out_sampling(
     long* d_row_offsets, 
     uint64_t* d_edgelist,
     int num_vert, 
@@ -142,9 +142,13 @@ uint64_t* k_out_sampling(
     int k, long& num_sampled_edges,
     cuda_memory_manager& bcc_mem) {
     
-    // Allocate device memory for flags
     int* d_flags = bcc_mem.d_flags;
-
+    uint64_t* d_out_edges = bcc_mem.d_out_edges;
+    // d_out_edges now contains the sampled edges
+    // create duplicates as well
+    // e.g. For (0,1), I have (1, 0) as well.
+    uint64_t* d_out_edges_dup = bcc_mem.d_out_edges_dup;
+    
     // Launch kernel to mark selected edges
     int blockSize = 1024;
     int gridSize = (num_vert + blockSize - 1) / blockSize;
@@ -167,13 +171,11 @@ uint64_t* k_out_sampling(
 
     // Allocate device memory for output
     long* d_num_selected = nullptr;
-    uint64_t* d_out_edges = nullptr;
+    
     void* d_temp = nullptr;
 
     CUDA_CHECK(cudaMalloc(&d_num_selected, sizeof(long)), "Allocating d_num_selected failed");
-    CUDA_CHECK(cudaMalloc(&d_out_edges, num_edges * sizeof(uint64_t)), "Allocating d_out_edges failed");
     CUDA_CHECK(cudaMemset(d_num_selected, 0, sizeof(long)), "Initializing d_num_selected failed");
-
 
     // print the input and output edgelist for debugging
     #ifdef DEBUG
@@ -219,22 +221,16 @@ uint64_t* k_out_sampling(
 
     std::cout << "Number of sampled edges: " << h_num_selected << std::endl;
 
-    std::vector<uint64_t> sampled_edges(h_num_selected);
-    CUDA_CHECK(cudaMemcpy(sampled_edges.data(), d_out_edges,
-               h_num_selected * sizeof(uint64_t),
-               cudaMemcpyDeviceToHost), "Copying d_out_edges to host failed");
-
     #ifdef DEBUG
+        std::vector<uint64_t> sampled_edges(h_num_selected);
+        CUDA_CHECK(cudaMemcpy(sampled_edges.data(), d_out_edges,
+        h_num_selected * sizeof(uint64_t),
+        cudaMemcpyDeviceToHost), "Copying d_out_edges to host failed");
+
         for(auto &edge : sampled_edges) 
             std::cout << "u: " << (edge >> 32) << ", v: " << (edge & 0xFFFFFFFF) << std::endl;
         std::cout << std::endl;
     #endif
-
-    // d_out_edges now contains the sampled edges
-    // create duplicates as well
-    // e.g. For (0,1), I have (1, 0) as well.
-    uint64_t* d_out_edges_dup = nullptr;
-    CUDA_CHECK(cudaMalloc(&d_out_edges_dup, 2 * k * num_vert * sizeof(uint64_t)), "Allocating d_out_edges_dup failed");       
 
     gridSize = (h_num_selected + blockSize - 1) / blockSize;
     duplicate_edges_kernel<<<gridSize, blockSize>>>(
@@ -247,16 +243,16 @@ uint64_t* k_out_sampling(
     h_num_selected = h_num_selected * 2;
 
     // Remove duplicates from d_out_edges_dup
-    uint64_t* d_out_edges_unique = nullptr;
+    uint64_t* d_out_edges_unique = gcc_mem.d_out_edges_unique;
     long h_num_unique = 0;
     remove_duplicates(d_out_edges_dup, h_num_selected, d_out_edges_unique, h_num_unique);
 
     // Free temporary device memory
-    CUDA_CHECK(cudaFree(d_flags), "Freeing d_flags failed");
+    
     CUDA_CHECK(cudaFree(d_num_selected), "Freeing d_num_selected failed");
     CUDA_CHECK(cudaFree(d_temp), "Freeing d_temp failed");
-    CUDA_CHECK(cudaFree(d_out_edges), "Freeing d_out_edges failed");
+    
 
     num_sampled_edges = h_num_unique;
-    return d_out_edges_unique;
+    return;
 }

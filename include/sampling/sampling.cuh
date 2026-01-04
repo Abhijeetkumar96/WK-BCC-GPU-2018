@@ -8,7 +8,7 @@
 // ============================================================================
 // Host Function: k-out Sampling Wrapper
 // ============================================================================ 
-uint64_t* k_out_sampling(
+void k_out_sampling(
     long* d_row_offsets, 
     uint64_t* d_edgelist,
     int num_vert, 

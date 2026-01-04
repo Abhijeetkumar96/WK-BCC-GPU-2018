@@ -124,12 +124,14 @@ int main(int argc, char* argv[]) {
         // output: sampled edges on device
         long num_sampled_edges = 0;
         cuda_memory_manager bcc_mem(num_vert, num_edges, k);
-        uint64_t* sampled_edges = k_out_sampling(
+        k_out_sampling(
             d_row_offsets, 
             d_edgelist,
             num_vert, 
             num_edges, 
             k, num_sampled_edges, bcc_mem);
+        
+        uint64_t* sampled_edges = bcc_mem.d_out_edges_unique;
         
         // print the sampled edges
         if (g_verbose) {
