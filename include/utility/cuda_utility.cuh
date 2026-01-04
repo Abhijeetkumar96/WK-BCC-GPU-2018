@@ -209,7 +209,7 @@ public:
         CUDA_CHECK(cudaMalloc((void**)&ptr_, sizeof(T) * count_), "Allocation failed");
     }
 
-    explicit d_vector(size_t count, T init_val) {
+    explicit d_vector(size_t count, T init_val) : count_(count), ptr_(nullptr) {
         CUDA_CHECK(cudaMalloc((void**)&ptr_, sizeof(T) * count_), "Allocation failed");
 
         if (init_val == T{}) {
