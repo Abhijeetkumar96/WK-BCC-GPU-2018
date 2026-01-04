@@ -20,13 +20,32 @@ int GPU_BiCC(long numEdges, uint64_t* d_edgelist, int numVert) {
 	// 2. unique edgelist with u > v
 	d_vector<int> d_U(numEdges/2);
 	d_vector<int> d_V(numEdges/2);
+
+	bool g_verbose = true;
+	
+	// print the sampled edges
+	if (g_verbose) {
+		CUDA_CHECK(cudaDeviceSynchronize(), "Synchronizing device failed before copying edgelist to host");
+		std::vector<uint64_t> h_edgelist(numEdges);
+		CUDA_CHECK(cudaMemcpy(h_edgelist.data(), d_edgelist,
+								numEdges * sizeof(uint64_t),
+								cudaMemcpyDeviceToHost), "Copying edgelist to host failed");
+
+		std::cout << "\n Edges input to GPU_BiCC:\n";
+		for (size_t i = 0; i < h_edgelist.size(); ++i) {
+			uint64_t edge = h_edgelist[i];
+			int u = edge >> 32;
+			int v = edge & 0xffffffffL;
+			std::cout << "(" << u << ", " << v << ") \n";
+		}
+	}
 	
 	gpu_csr(
 	numEdges, d_edgelist, numVert,
 	d_vertices.get(), d_edges.get(), 
 	d_U.get(), d_V.get()
 	);
-	bool g_verbose = true;
+	
 	if(g_verbose) {
 		std::vector<long> h_vertices(numVert + 1);
 		std::vector<int> h_edges(numEdges);

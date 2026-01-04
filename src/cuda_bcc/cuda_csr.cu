@@ -34,9 +34,10 @@ void unpackPairs(
 
     if (idx < num_edges) {
 		int u = d_edgelist[idx] >> 32;
-		int v = int(d_edgelist[idx] & 0xFFFFFFFFLL);
+		int v = d_edgelist[idx] & 0xFFFFFFFFLL;
 
 		// select all unique edges (u,v) where u > v
+        printf("TID %ld: (%d, %d)\n", idx, u, v);
 		if(u > v)
 			d_flags[idx] = 1;
 
@@ -93,7 +94,9 @@ void gpu_csr(
 		d_flags.get(), 
 		numEdges);
 	CUDA_CHECK(cudaDeviceSynchronize(), "Unpacking edgelist failed");
-
+    
+    d_flags.print("Flags after unpacking:");
+    
 	// Launch the kernel to compute offsets
 	long numBlocks = (numEdges + maxThreadsPerBlock - 1) / maxThreadsPerBlock;
     cal_offset<<<numBlocks, maxThreadsPerBlock>>>(
