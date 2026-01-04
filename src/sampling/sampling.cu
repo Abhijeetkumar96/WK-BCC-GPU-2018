@@ -2,6 +2,9 @@
 #include <cub/cub.cuh>
 #include <vector>
 #include <stdio.h>
+
+#include "utility/cuda_utility.cuh"
+#include "utility/cuda_memory_manager.cuh"
 #include "sampling/sampling.cuh"
 
 // #define DEBUG
@@ -136,12 +139,11 @@ uint64_t* k_out_sampling(
     uint64_t* d_edgelist,
     int num_vert, 
     int num_edges, 
-    int k, long& num_sampled_edges) {
+    int k, long& num_sampled_edges,
+    cuda_memory_manager& bcc_mem) {
     
     // Allocate device memory for flags
-    int* d_flags = nullptr;
-    CUDA_CHECK(cudaMalloc(&d_flags, num_edges * sizeof(int)), "Allocating d_flags failed");
-    CUDA_CHECK(cudaMemset(d_flags, 0, num_edges * sizeof(int)), "Initializing d_flags failed");
+    int* d_flags = bcc_mem.d_flags.get();
 
     // Launch kernel to mark selected edges
     int blockSize = 1024;
