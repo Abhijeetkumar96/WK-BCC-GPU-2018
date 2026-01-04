@@ -73,7 +73,7 @@ void cal_offset(
     }
 }  
 
-void gpu_csr(long numEdges, uint64_t* d_edgelist, int numVert); 
+void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert); 
 	
     // two outputs: 
 	// 1. csr representation of the graph
