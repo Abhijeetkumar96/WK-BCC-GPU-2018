@@ -8,9 +8,10 @@
 #include "utility/cuda_utility.cuh"
 #include "cuda_bcc/cuda_csr.cuh"
 #include "cuda_bcc/bcc.cuh"
+#include "utility/cuda_memory_manager.cuh"
 
 // ====[ Start of cuda_bcc Code ]====
-int GPU_BiCC(long numEdges, uint64_t* d_edgelist, int numVert) {
+int GPU_BiCC(long numEdges, uint64_t* d_edgelist, int numVert, cuda_memory_manager& bcc_mem) {
 
 	bool g_verbose = true;
 	
@@ -42,7 +43,7 @@ int GPU_BiCC(long numEdges, uint64_t* d_edgelist, int numVert) {
     d_vector<int> d_V(numEdges/2);
 	
 	gpu_csr(numEdges, d_edgelist, numVert, 
-		d_vertices.get(), d_edges.get(), d_U.get(), d_V.get());
+		d_vertices.get(), d_edges.get(), d_U.get(), d_V.get(), bcc_mem);
 
 	#ifdef DEBUG
         // print csr representation

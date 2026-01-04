@@ -79,40 +79,43 @@ void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert,
             long* d_vertices,
             int* d_edges,
             int* d_U,
-            int* d_V) {
+            int* d_V,
+            cuda_memory_manager& bcc_mem) {
 	
     std::cout << "From gpu-csr: numEdges: " << numEdges << ", numVert: " << numVert << std::endl;
-    // two outputs: 
-	// 1. csr representation of the graph
-	// d_vector<long> d_vertices(numVert + 1);
-    // d_vector<int> d_edges(numEdges);
-
-    // 2. unique edgelist representation of the graph (u > v)
-    // d_vector<int> d_U(numEdges/2);
-    // d_vector<int> d_V(numEdges/2);
 
     std::cout << "Generating CSR on GPU..." << std::endl;
 
     // 1.1. Unpack edgelist into two arrays
-    d_vector<int> d_U_tmp(numEdges);
+    int* d_U_tmp = bcc_mem.d_U_tmp;
     // d_edges serves as d_V_tmp here
 
 	long maxThreadsPerBlock = 1024;
 	long blocksPerGrid = (numEdges + maxThreadsPerBlock - 1) / maxThreadsPerBlock;
 	
     // flag array to mark unique edges
-    d_vector<int> d_flags(numEdges, 0);
+    int* d_flags = bcc_mem.d_flags;
+    CUDA_CHECK(cudaMemset(d_flags, 0, numEdges * sizeof(int)), "Initializing d_flags failed");    
     
     unpackPairs<<<blocksPerGrid, maxThreadsPerBlock>>>(
 		d_edgelist, 
-		d_U_tmp.get(), 
+		d_U_tmp, 
 		d_edges,
-		d_flags.get(), 
+		d_flags, 
 		numEdges);
 	CUDA_CHECK(cudaDeviceSynchronize(), "Unpacking edgelist failed");
 
     #ifdef DEBUG
-        d_flags.print("Flags after unpacking:");
+        // print d_flags
+        std::vector<int> h_flags(numEdges);
+        CUDA_CHECK(cudaMemcpy(h_flags.data(), d_flags,
+            numEdges * sizeof(int),
+            cudaMemcpyDeviceToHost), "Copying d_flags to host failed");
+        std::cout << "Flags after unpacking:\n";
+        for (size_t i = 0; i < h_flags.size(); ++i) {
+            std::cout << h_flags[i] << " ";
+        }
+        std::cout << std::endl;
         
         // print d_U_tmp and d_edges
         std::vector<int> h_U_tmp(numEdges);
