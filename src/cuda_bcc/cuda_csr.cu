@@ -135,7 +135,7 @@ void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert,
         }   
     #endif
         
-    uint64_t* d_edgelist_tmp = bcc_mem.d_edgelist_tmp;
+    d_vector<uint64_t> d_edgelist_tmp(numEdges);
 
 	// Launch the kernel to compute offsets
 	long numBlocks = (numEdges + maxThreadsPerBlock - 1) / maxThreadsPerBlock;
@@ -154,7 +154,7 @@ void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert,
         temp_storage_bytes,
         d_edgelist, 
         d_flags,
-        d_edgelist_tmp, 
+        d_edgelist_tmp.get(), 
         d_num_selected.get(),
         numEdges);
     CUDA_CHECK(cudaMalloc(&d_temp_storage, temp_storage_bytes), "Allocating temp storage failed");
@@ -164,7 +164,7 @@ void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert,
         temp_storage_bytes,
         d_edgelist, 
         d_flags, 
-        d_edgelist_tmp, 
+        d_edgelist_tmp.get(), 
         d_num_selected.get(), 
         numEdges);
 
@@ -179,7 +179,7 @@ void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert,
     // Unpack the selected edges
     long blocksPerGrid2 = (h_num_selected + maxThreadsPerBlock - 1) / maxThreadsPerBlock;
     unpackPairs<<<blocksPerGrid2, maxThreadsPerBlock>>>(
-        d_edgelist_tmp,
+        d_edgelist_tmp.get(),
         d_U, 
         d_V, 
         d_flags, 
