@@ -2,6 +2,7 @@
 #define CUDA_MEMORY_MANAGER_H
 
 #include <cuda_runtime.h>
+#include <cstdint>
 
 class cuda_memory_manager {
 public:

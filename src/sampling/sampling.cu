@@ -243,7 +243,7 @@ void k_out_sampling(
     h_num_selected = h_num_selected * 2;
 
     // Remove duplicates from d_out_edges_dup
-    uint64_t* d_out_edges_unique = gcc_mem.d_out_edges_unique;
+    uint64_t* d_out_edges_unique = bcc_mem.d_out_edges_unique;
     long h_num_unique = 0;
     remove_duplicates(d_out_edges_dup, h_num_selected, d_out_edges_unique, h_num_unique);
 
