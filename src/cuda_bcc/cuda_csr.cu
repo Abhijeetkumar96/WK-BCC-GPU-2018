@@ -163,6 +163,12 @@ void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert) {
     long h_num_selected = 0;
     CUDA_CHECK(cudaMemcpy(&h_num_selected, d_num_selected.get(), sizeof(long), cudaMemcpyDeviceToHost), "Copying num_selected failed");
 
+    std::assert(h_num_selected == numEdges/2);
+    std::cout << "Number of unique edges (u > v): " << h_num_selected << std::endl;
+    
+    d_vector<int> d_U(numEdges/2);
+    d_vector<int> d_V(numEdges/2);
+
     // Unpack the selected edges
     long blocksPerGrid2 = (h_num_selected + maxThreadsPerBlock - 1) / maxThreadsPerBlock;
     unpackPairs<<<blocksPerGrid2, maxThreadsPerBlock>>>(
