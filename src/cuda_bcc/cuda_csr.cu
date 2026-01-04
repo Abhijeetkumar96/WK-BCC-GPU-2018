@@ -169,8 +169,8 @@ void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert) {
     long blocksPerGrid2 = (h_num_selected + maxThreadsPerBlock - 1) / maxThreadsPerBlock;
     unpackPairs<<<blocksPerGrid2, maxThreadsPerBlock>>>(
         d_edgelist_tmp.get(),
-        d_U, 
-        d_V, 
+        d_U.get(), 
+        d_V.get(), 
         d_flags.get(), 
         h_num_selected);
     CUDA_CHECK(cudaDeviceSynchronize(), "Unpacking selected edgelist failed");
