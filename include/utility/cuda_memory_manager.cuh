@@ -9,6 +9,7 @@ public:
     long num_edges;
     int k;
 
+    int* d_flags = nullptr;
     // Constructor / Destructor
     cuda_memory_manager(int num_vert_, long num_edges_, int k_);
 };

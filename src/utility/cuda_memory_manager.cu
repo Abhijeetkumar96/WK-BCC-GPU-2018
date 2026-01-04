@@ -9,6 +9,8 @@ cuda_memory_manager::cuda_memory_manager(int num_vert_,
       k(k_)
       
 {
-    d_vector<int> d_flags(num_edges_, 0);
-    
+    // allocate device memory for flags
+    CUDA_CHECK(cudaMalloc(&d_flags, num_edges_ * sizeof(int)), "Allocating d_flags failed");
+    // initialize flags to 0
+    CUDA_CHECK(cudaMemset(d_flags, 0, num_edges_ * sizeof(int)), "Initializing d_flags failed");    
 }
