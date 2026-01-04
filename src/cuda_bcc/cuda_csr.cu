@@ -78,6 +78,8 @@ void gpu_csr(
 	long numEdges, uint64_t* d_edgelist, int numVert, //<-- input
 	long* d_vertices, int* d_edges, int* d_U, int* d_V) { //<-- output
 	
+    std::cout << "Generating CSR on GPU..." << std::endl;
+    
 	long maxThreadsPerBlock = 1024;
 	long blocksPerGrid = (numEdges + maxThreadsPerBlock - 1) / maxThreadsPerBlock;
 	
@@ -96,7 +98,7 @@ void gpu_csr(
 	CUDA_CHECK(cudaDeviceSynchronize(), "Unpacking edgelist failed");
     
     d_flags.print("Flags after unpacking:");
-    
+
 	// Launch the kernel to compute offsets
 	long numBlocks = (numEdges + maxThreadsPerBlock - 1) / maxThreadsPerBlock;
     cal_offset<<<numBlocks, maxThreadsPerBlock>>>(
