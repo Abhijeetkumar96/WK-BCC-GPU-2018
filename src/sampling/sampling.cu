@@ -232,7 +232,7 @@ uint64_t* k_out_sampling(
     // create duplicates as well
     // e.g. For (0,1), I have (1, 0) as well.
     uint64_t* d_out_edges_dup = nullptr;
-    CUDA_CHECK(cudaMalloc(&d_out_edges_dup, 2 * k * n * sizeof(uint64_t)), "Allocating d_out_edges_dup failed");       
+    CUDA_CHECK(cudaMalloc(&d_out_edges_dup, 2 * k * num_vert * sizeof(uint64_t)), "Allocating d_out_edges_dup failed");       
 
     gridSize = (h_num_selected + blockSize - 1) / blockSize;
     duplicate_edges_kernel<<<gridSize, blockSize>>>(
