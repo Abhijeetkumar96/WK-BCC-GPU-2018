@@ -75,28 +75,38 @@ void cal_offset(
     }
 }  
 
-void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert) {
+void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert,
+            long* d_vertices,
+            int* d_edges,
+            int* d_U,
+            int* d_V) {
 	
     std::cout << "From gpu-csr: numEdges: " << numEdges << ", numVert: " << numVert << std::endl;
     // two outputs: 
 	// 1. csr representation of the graph
-	d_vector<long> d_vertices(numVert + 1);
+	// d_vector<long> d_vertices(numVert + 1);
+    // d_vector<int> d_edges(numEdges);
+
+    // 2. unique edgelist representation of the graph (u > v)
+    // d_vector<int> d_U(numEdges/2);
+    // d_vector<int> d_V(numEdges/2);
 
     std::cout << "Generating CSR on GPU..." << std::endl;
 
     // 1.1. Unpack edgelist into two arrays
     d_vector<int> d_U_tmp(numEdges);
-    d_vector<int> d_edges(numEdges);
+    // d_edges serves as d_V_tmp here
 
 	long maxThreadsPerBlock = 1024;
 	long blocksPerGrid = (numEdges + maxThreadsPerBlock - 1) / maxThreadsPerBlock;
 	
+    // flag array to mark unique edges
     d_vector<int> d_flags(numEdges, 0);
     
     unpackPairs<<<blocksPerGrid, maxThreadsPerBlock>>>(
 		d_edgelist, 
 		d_U_tmp.get(), 
-		d_edges.get(),
+		d_edges,
 		d_flags.get(), 
 		numEdges);
 	CUDA_CHECK(cudaDeviceSynchronize(), "Unpacking edgelist failed");
@@ -112,7 +122,7 @@ void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert) {
             numEdges * sizeof(int),
             cudaMemcpyDeviceToHost), "Copying d_U_tmp to host failed");
         
-        CUDA_CHECK(cudaMemcpy(h_V_tmp.data(), d_edges.get(),
+        CUDA_CHECK(cudaMemcpy(h_V_tmp.data(), d_edges,
             numEdges * sizeof(int),
             cudaMemcpyDeviceToHost), "Copying d_edges to host failed");
         
@@ -127,7 +137,7 @@ void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert) {
 	// Launch the kernel to compute offsets
 	long numBlocks = (numEdges + maxThreadsPerBlock - 1) / maxThreadsPerBlock;
     cal_offset<<<numBlocks, maxThreadsPerBlock>>>(
-		numVert, numEdges, d_U_tmp.get(), d_vertices.get());
+		numVert, numEdges, d_U_tmp.get(), d_vertices);
     CUDA_CHECK(cudaGetLastError(), "cal_offset kernel launch failed");
     CUDA_CHECK(cudaDeviceSynchronize(), "cal_offset kernel execution failed");
 
@@ -162,59 +172,27 @@ void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert) {
     CUDA_CHECK(cudaMemcpy(&h_num_selected, d_num_selected.get(), sizeof(long), cudaMemcpyDeviceToHost), "Copying num_selected failed");
 
     assert(h_num_selected == numEdges/2);
-    d_vector<int> d_U(numEdges/2);
-    d_vector<int> d_V(numEdges/2);
-
+    
     // Unpack the selected edges
     long blocksPerGrid2 = (h_num_selected + maxThreadsPerBlock - 1) / maxThreadsPerBlock;
     unpackPairs<<<blocksPerGrid2, maxThreadsPerBlock>>>(
         d_edgelist_tmp.get(),
-        d_U.get(), 
-        d_V.get(), 
+        d_U, 
+        d_V, 
         d_flags.get(), 
         h_num_selected);
     CUDA_CHECK(cudaDeviceSynchronize(), "Unpacking selected edgelist failed");
 
     CUDA_CHECK(cudaFree(d_temp_storage), "Freeing temp storage failed");
 
-    #ifdef DEBUG
-        // print csr representation
-		std::vector<long> h_vertices(numVert + 1);
-		std::vector<int> h_edges(numEdges);
-
-		CUDA_CHECK(cudaMemcpy(h_vertices.data(), d_vertices.get(),
-			(numVert + 1) * sizeof(long),
-			cudaMemcpyDeviceToHost), "Copying d_vertices to host failed");
-
-		CUDA_CHECK(cudaMemcpy(h_edges.data(), d_edges.get(),
-			numEdges * sizeof(int),
-			cudaMemcpyDeviceToHost), "Copying d_edges to host failed");
-
-		std::cout << "\nCSR Representation:\n";
-		for (int i = 0; i < numVert; ++i) {
-			std::cout << "Vertex " << i << ": ";
-			for (long j = h_vertices[i]; j < h_vertices[i + 1]; ++j) {
-				std::cout << h_edges[j] << " ";
-			}
-			std::cout << "\n";
-		}
-
-		// print unique edgelist
-		std::vector<int> h_U(d_U.size());
-		std::vector<int> h_V(d_V.size());
-
-		CUDA_CHECK(cudaMemcpy(h_U.data(), d_U.get(),
-			d_U.size() * sizeof(int),
-			cudaMemcpyDeviceToHost), "Copying d_U to host failed");
-		CUDA_CHECK(cudaMemcpy(h_V.data(), d_V.get(),
-			d_V.size() * sizeof(int),
-			cudaMemcpyDeviceToHost), "Copying d_V to host failed");
-		std::cout << "\nUnique Edgelist (u > v):\n";
-		for (size_t i = 0; i < d_U.size(); ++i) {
-			std::cout << "(" << h_U[i] << ", " << h_V[i] << ") \n";
-		}
-	#endif
-
+    /* Output:
+     1. CSR arrays:
+        d_vertices (size: numVert + 1)
+        d_edges (size: numEdges)
+     2. Unique edgelist arrays:
+        d_U (size: numEdges/2)
+        d_V (size: numEdges/2)
+    */
 }
 
 // ====[ End of gpu_csr Code ]====
