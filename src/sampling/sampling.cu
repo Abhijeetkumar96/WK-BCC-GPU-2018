@@ -55,7 +55,7 @@ void k_out_sampling_kernel(
 
 void remove_duplicates(
     // input:
-    uint64_t* d_edges, long* num_edges,
+    uint64_t* d_edges, long& num_edges,
     // output:
     uint64_t*& d_out, long& h_num_unique) {
     size_t temp_storage_bytes = 0;    
@@ -78,7 +78,6 @@ void remove_duplicates(
     CUDA_CHECK(cudaFree(temp_ptr), "Freeing temp storage for SortKeys failed");
     
     // Now remove duplicates
-    uint64_t* d_out = nullptr;
     CUDA_CHECK(cudaMalloc(&d_out, (*num_edges) * sizeof(uint64_t)), "Allocating d_out for unique edges failed");        
     long* d_num_unique = nullptr;
     
@@ -248,7 +247,7 @@ uint64_t* k_out_sampling(
     // Remove duplicates from d_out_edges_dup
     uint64_t* d_out_edges_unique = nullptr;
     long h_num_unique = 0;
-    remove_duplicates(d_out_edges_dup, &h_num_selected, d_out_edges_unique, h_num_unique);
+    remove_duplicates(d_out_edges_dup, h_num_selected, d_out_edges_unique, h_num_unique);
 
     // Free temporary device memory
     CUDA_CHECK(cudaFree(d_flags), "Freeing d_flags failed");
