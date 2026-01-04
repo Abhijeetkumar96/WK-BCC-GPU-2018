@@ -26,7 +26,7 @@ int GPU_BiCC(long numEdges, uint64_t* d_edgelist, int numVert) {
 	d_vertices.get(), d_edges.get(), 
 	d_U.get(), d_V.get()
 	);
-
+	bool g_verbose = true;
 	if(g_verbose) {
 		std::vector<long> h_vertices(numVert + 1);
 		std::vector<int> h_edges(numEdges);
