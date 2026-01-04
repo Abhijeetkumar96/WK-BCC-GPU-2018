@@ -38,8 +38,10 @@ int GPU_BiCC(long numEdges, uint64_t* d_edgelist, int numVert) {
 			int v = edge & 0xffffffffL;
 			std::cout << "(" << u << ", " << v << ") \n";
 		}
+		CUDA_CHECK(cudaDeviceSynchronize(), "Synchronizing device failed after copying edgelist to host");
 	}
 	
+	std::cout << "\nGenerating CSR and unique edgelist...\n";
 	gpu_csr(
 	numEdges, d_edgelist, numVert,
 	d_vertices.get(), d_edges.get(), 
