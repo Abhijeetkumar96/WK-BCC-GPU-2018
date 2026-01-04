@@ -55,3 +55,4 @@ void kernelPrintCSRUnweighted(long* d_rowPtr, int* d_colIdx, int numRows, cudaSt
     print_csr_unweighted<<<1, 1, 0, stream>>>(d_rowPtr, d_colIdx, numRows);
     cudaStreamSynchronize(stream); 
 }
+

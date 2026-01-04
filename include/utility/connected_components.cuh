@@ -24,7 +24,7 @@ inline void checkCudaError(cudaError_t err, const char* msg) {
  * @param d_edgelist Device pointer to edge list (uint64_t format: [src(32-bit) | dst(32-bit)])
  * @param numVert Number of vertices in the graph
  */
-void connected_comp(
+int connected_comp(
     long numEdges, 
     uint64_t* d_edgelist, 
     int numVert

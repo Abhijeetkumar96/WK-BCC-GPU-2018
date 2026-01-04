@@ -69,7 +69,7 @@ void short_cutting(int n, int* d_parent) {
 	}	
 }
 
-void connected_comp(
+int connected_comp(
     long numEdges, 
     uint64_t* d_edgelist, 
     int numVert) {
@@ -132,4 +132,6 @@ void connected_comp(
 	std::set<int> num_comp(host_rep.begin(), host_rep.end());
 
 	std::cout <<"numComp = " << num_comp.size() << std::endl;
+
+	return num_comp.size();
 }

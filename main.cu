@@ -149,7 +149,11 @@ int main(int argc, char* argv[]) {
         
         // Connected Components
         std::cout << "\n\n========== CONNECTED COMPONENTS TEST ==========" << std::endl;
-        connected_comp(num_edges, sampled_edges, num_vert);
+        int num_cc = connected_comp(num_edges, sampled_edges, num_vert);
+        if(num_cc > 1)
+            std::cout << "The sampled graph is disconnected with " << num_cc << " connected components." << std::endl;
+
+        cuda_bcc();
 
     } catch (const std::runtime_error& e) {
         std::cerr << "Error: " << e.what() << std::endl;
