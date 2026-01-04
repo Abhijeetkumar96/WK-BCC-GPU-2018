@@ -18,8 +18,8 @@ int GPU_BiCC(long numEdges, uint64_t* d_edgelist, int numVert) {
 	d_vector<int> d_edges(numEdges);
 
 	// 2. unique edgelist with u > v
-	d_vector<int> d_U(numEdges/2);
-	d_vector<int> d_V(numEdges/2);
+	d_vector<int> d_U(numEdges);
+	d_vector<int> d_V(numEdges);
 
 	bool g_verbose = true;
 	

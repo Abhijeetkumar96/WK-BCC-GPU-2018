@@ -37,7 +37,6 @@ void unpackPairs(
 		int v = d_edgelist[idx] & 0xFFFFFFFFLL;
 
 		// select all unique edges (u,v) where u > v
-        printf("TID %ld: (%d, %d)\n", idx, u, v);
 		if(u > v)
 			d_flags[idx] = 1;
 
@@ -79,7 +78,7 @@ void gpu_csr(
 	long* d_vertices, int* d_edges, int* d_U, int* d_V) { //<-- output
 	
     std::cout << "Generating CSR on GPU..." << std::endl;
-    
+
 	long maxThreadsPerBlock = 1024;
 	long blocksPerGrid = (numEdges + maxThreadsPerBlock - 1) / maxThreadsPerBlock;
 	
