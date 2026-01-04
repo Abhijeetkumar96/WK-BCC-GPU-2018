@@ -65,20 +65,20 @@ void remove_duplicates(
     status = cub::DeviceRadixSort::SortKeys(
         temp_ptr, temp_storage_bytes,
         d_edges, d_edges,
-        *num_edges
+        num_edges
     );
     CUDA_CHECK(status, "Cub DeviceRadixSort::SortKeys temp storage allocation failed");
     CUDA_CHECK(cudaMalloc(&temp_ptr, temp_storage_bytes), "Allocating temp storage for SortKeys failed");
     status = cub::DeviceRadixSort::SortKeys(
         temp_ptr, temp_storage_bytes,
         d_edges, d_edges,
-        *num_edges
+        num_edges
     );
     CUDA_CHECK(status, "Cub DeviceRadixSort::SortKeys failed");
     CUDA_CHECK(cudaFree(temp_ptr), "Freeing temp storage for SortKeys failed");
     
     // Now remove duplicates
-    CUDA_CHECK(cudaMalloc(&d_out, (*num_edges) * sizeof(uint64_t)), "Allocating d_out for unique edges failed");        
+    CUDA_CHECK(cudaMalloc(&d_out, num_edges * sizeof(uint64_t)), "Allocating d_out for unique edges failed");        
     long* d_num_unique = nullptr;
     
     CUDA_CHECK(cudaMalloc(&d_num_unique, sizeof(long)), "Allocating d_num_unique failed");        
@@ -89,7 +89,7 @@ void remove_duplicates(
         d_edges,
         d_out,
         d_num_unique,
-        *num_edges
+        num_edges
     );
     
     CUDA_CHECK(status, "Cub DeviceSelect::Unique temp storage allocation failed");
@@ -100,7 +100,7 @@ void remove_duplicates(
         d_edges,
         d_out,
         d_num_unique,
-        *num_edges
+        num_edges
     );
     CUDA_CHECK(status, "Cub DeviceSelect::Unique failed");
     CUDA_CHECK(cudaFree(temp_ptr), "Freeing temp storage for Unique failed");   
@@ -113,7 +113,7 @@ void remove_duplicates(
     CUDA_CHECK(cudaMemcpy(d_edges, d_out,
                h_num_unique * sizeof(uint64_t),
                cudaMemcpyDeviceToDevice), "Copying unique edges back to d_edges failed");
-    *num_edges = h_num_unique;
+    num_edges = h_num_unique;
     CUDA_CHECK(cudaFree(d_num_unique), "Freeing d_num_unique failed");
     return;
 }
