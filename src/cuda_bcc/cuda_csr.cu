@@ -76,6 +76,7 @@ void cal_offset(
 
 void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert) {
 	
+    std::cout << "From gpu-csr: numEdges: " << numEdges << ", numVert: " << numVert << std::endl;
     // two outputs: 
 	// 1. csr representation of the graph
 	d_vector<long> d_vertices(numVert + 1);
@@ -102,10 +103,10 @@ void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert) {
 		d_flags.get(), 
 		numEdges);
 	CUDA_CHECK(cudaDeviceSynchronize(), "Unpacking edgelist failed");
-    
-    d_flags.print("Flags after unpacking:");
 
     #ifdef DEBUG
+        d_flags.print("Flags after unpacking:");
+        
         // print d_U_tmp and d_V_tmp
         std::vector<int> h_U_tmp(numEdges);
         std::vector<int> h_V_tmp(numEdges);
