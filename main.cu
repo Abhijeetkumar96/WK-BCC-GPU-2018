@@ -153,7 +153,7 @@ int main(int argc, char* argv[]) {
         if(num_cc > 1)
             std::cout << "The sampled graph is disconnected with " << num_cc << " connected components." << std::endl;
 
-        cuda_bcc();
+        GPU_BiCC(num_edges, sampled_edges, num_vert);
 
     } catch (const std::runtime_error& e) {
         std::cerr << "Error: " << e.what() << std::endl;
