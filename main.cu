@@ -141,14 +141,12 @@ int main(int argc, char* argv[]) {
             std::cout << "\nSampled Edges:\n";
             for (size_t i = 0; i < h_sampled_edges.size(); ++i) {
                 uint64_t edge = h_sampled_edges[i];
-                if (edge != 0) { // assuming unselected edges are marked as 0
-                    int u = edge >> 32;
-                    int v = edge & 0xffffffffL;
-                    std::cout << "(" << u << ", " << v << ") \n";
-                }
+                int u = edge >> 32;
+                int v = edge & 0xffffffffL;
+                std::cout << "(" << u << ", " << v << ") \n";
             }
         }
-
+        
         // Connected Components
         std::cout << "\n\n========== CONNECTED COMPONENTS TEST ==========" << std::endl;
         connected_comp(num_edges, sampled_edges, num_vert);
