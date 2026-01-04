@@ -15,6 +15,7 @@ public:
     uint64_t* d_out_edges_dup = nullptr;
     uint64_t* d_out_edges_unique = nullptr;
     int* d_U_tmp = nullptr;
+    uint64_t* d_edgelist_tmp = nullptr;
 
     // Constructor / Destructor
     cuda_memory_manager(int num_vert_, long num_edges_, int k_);

@@ -19,6 +19,7 @@ cuda_memory_manager::cuda_memory_manager(int num_vert_,
 
 	CUDA_CHECK(cudaMalloc(&d_out_edges_unique, num_edges * sizeof(uint64_t)), "Allocating d_out for unique edges failed");        
     CUDA_CHECK(cudaMalloc(&d_U_tmp, num_edges * sizeof(int)), "Allocating d_U_tmp failed");
+    CUDA_CHECK(cudaMalloc(&d_edgelist_tmp, num_edges * sizeof(uint64_t)), "Allocating d_edgelist_tmp failed");
 }
 
 cuda_memory_manager::~cuda_memory_manager() {
