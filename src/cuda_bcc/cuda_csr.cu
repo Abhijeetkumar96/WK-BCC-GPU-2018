@@ -130,7 +130,7 @@ void gpu_csr(long numEdges, uint64_t* d_edgelist, const int& numVert) {
 	// Launch the kernel to compute offsets
 	long numBlocks = (numEdges + maxThreadsPerBlock - 1) / maxThreadsPerBlock;
     cal_offset<<<numBlocks, maxThreadsPerBlock>>>(
-		numVert, numEdges, d_U_tmp.get(), d_vertices);
+		numVert, numEdges, d_U_tmp.get(), d_vertices.get());
     CUDA_CHECK(cudaGetLastError(), "cal_offset kernel launch failed");
 
     // Select unique edges using CUB
