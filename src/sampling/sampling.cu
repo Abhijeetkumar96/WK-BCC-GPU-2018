@@ -125,8 +125,8 @@ void remove_duplicates(
 // d_row_offsets: to know the start and end of each vertex's edges
 // so that I can sample up to k edges per vertex
 // @param input:  d_edgelist Device pointer to edge list (uint64_t format: [src(32-bit) | dst(32-bit)])
-// @param input:  n Number of vertices
-// @param input:  m Number of edges
+// @param input:  num_vert Number of vertices
+// @param input:  num_edges Number of edges
 // @param input:  k Number of edges to sample per vertex
 // output: sampled edges on device containing duplicates
 // e.g. For (0,1), I have (1, 0) as well.
@@ -134,30 +134,30 @@ void remove_duplicates(
 uint64_t* k_out_sampling(
     long* d_row_offsets, 
     uint64_t* d_edgelist,
-    int n, 
-    int m, 
+    int num_vert, 
+    int num_edges, 
     int k, long& num_sampled_edges) {
     
     // Allocate device memory for flags
     int* d_flags = nullptr;
-    CUDA_CHECK(cudaMalloc(&d_flags, m * sizeof(int)), "Allocating d_flags failed");
-    CUDA_CHECK(cudaMemset(d_flags, 0, m * sizeof(int)), "Initializing d_flags failed");
+    CUDA_CHECK(cudaMalloc(&d_flags, num_edges * sizeof(int)), "Allocating d_flags failed");
+    CUDA_CHECK(cudaMemset(d_flags, 0, num_edges * sizeof(int)), "Initializing d_flags failed");
 
     // Launch kernel to mark selected edges
     int blockSize = 1024;
-    int gridSize = (n + blockSize - 1) / blockSize;
+    int gridSize = (num_vert + blockSize - 1) / blockSize;
     
     k_out_sampling_kernel<<<gridSize, blockSize>>>(
-        d_row_offsets, d_flags, n, k
+        d_row_offsets, d_flags, num_vert, k
     );
     CUDA_CHECK(cudaDeviceSynchronize(), "k_out_sampling_kernel launch failed");
 
     // print the flag array for debugging
     #ifdef DEBUG
-        std::vector<int> h_flags(m);
-        cudaMemcpy(h_flags.data(), d_flags, m * sizeof(int), cudaMemcpyDeviceToHost);
+        std::vector<int> h_flags(num_edges);
+        cudaMemcpy(h_flags.data(), d_flags, num_edges * sizeof(int), cudaMemcpyDeviceToHost);
         std::cout << "Flags array: \n"; 
-        for (int i = 0; i < m; ++i) {
+        for (int i = 0; i < num_edges; ++i) {
             std::cout << h_flags[i] << " ";
         }
         std::cout << std::endl;
@@ -169,16 +169,16 @@ uint64_t* k_out_sampling(
     void* d_temp = nullptr;
 
     CUDA_CHECK(cudaMalloc(&d_num_selected, sizeof(long)), "Allocating d_num_selected failed");
-    CUDA_CHECK(cudaMalloc(&d_out_edges, m * sizeof(uint64_t)), "Allocating d_out_edges failed");
+    CUDA_CHECK(cudaMalloc(&d_out_edges, num_edges * sizeof(uint64_t)), "Allocating d_out_edges failed");
     CUDA_CHECK(cudaMemset(d_num_selected, 0, sizeof(long)), "Initializing d_num_selected failed");
 
 
     // print the input and output edgelist for debugging
     #ifdef DEBUG
-        std::vector<uint64_t> h_edgelist(m);
-        cudaMemcpy(h_edgelist.data(), d_edgelist, m * sizeof(uint64_t), cudaMemcpyDeviceToHost);
+        std::vector<uint64_t> h_edgelist(num_edges);
+        cudaMemcpy(h_edgelist.data(), d_edgelist, num_edges * sizeof(uint64_t), cudaMemcpyDeviceToHost);
         std::cout << "Input Edgelist: \n"; 
-        for (int i = 0; i < m; ++i) {
+        for (int i = 0; i < num_edges; ++i) {
             uint64_t edge = h_edgelist[i];
             std::cout << "u: " << (edge >> 32) << ", v: " << (edge & 0xFFFFFFFF) << std::endl;
         }
@@ -193,7 +193,7 @@ uint64_t* k_out_sampling(
         d_flags,
         d_out_edges,
         d_num_selected,
-        m
+        num_edges
     );
 
     // Allocate temporary storage
@@ -206,7 +206,7 @@ uint64_t* k_out_sampling(
         d_flags,
         d_out_edges,
         d_num_selected,
-        m
+        num_edges
     );
     CUDA_CHECK(cudaDeviceSynchronize(), "Device synchronization failed");
 
