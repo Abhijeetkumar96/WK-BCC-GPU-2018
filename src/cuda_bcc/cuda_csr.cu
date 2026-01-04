@@ -20,10 +20,11 @@
 #include "cuda_bcc/cuda_csr.cuh"
 #include "utility/cuda_utility.cuh"
 
+#define DEBUG
+
 //---------------------------------------------------------------------
 // CUDA Kernels
 //---------------------------------------------------------------------
-
 __global__ 
 void unpackPairs(
 	const uint64_t *d_edgelist, 
