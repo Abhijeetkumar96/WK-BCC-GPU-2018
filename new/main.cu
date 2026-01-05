@@ -137,7 +137,8 @@ int main(int argc, char* argv[]) {
 
         // step 2: Connected Components
         std::cout << "\n\n========== CONNECTED COMPONENTS TEST ==========" << std::endl;
-        int* d_rep, int* d_flag;
+        int* d_rep = nullptr;
+        int* d_flag = nullptr;
         CUDA_CHECK(cudaMalloc(&d_rep, num_vert * sizeof(int)), "Allocating d_rep failed");
         CUDA_CHECK(cudaMalloc(&d_flag, sizeof(int)), "Allocating d_flag failed");
         connected_comp(actual_sampled_edges, d_U_ptr, d_V_ptr, num_vert, d_rep, d_flag);
