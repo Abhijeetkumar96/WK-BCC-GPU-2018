@@ -83,7 +83,9 @@ int GPU_BiCC(long numEdges, uint64_t* d_edgelist, int numVert, cuda_memory_manag
 		}
 	#endif
 	// run bfs
+
 	// fundamental cycle traversal
+	
 	// label biconnected components
 
 	return 0;
