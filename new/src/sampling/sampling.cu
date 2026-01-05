@@ -125,8 +125,9 @@ std::tuple<long*, int*, int*, int*, long> k_out_sampling(long* d_row_offsets,
     long num_edges, 
     int k) {
     
-    // -----------------------------------------------------------
+    // -----------------------------------------------------------//
     // selecting atmost k edges per vertex (k-out sampling)
+    
     // flag array is to mark which all edges to select 
     d_vector<int> d_flags(num_edges, 0);    
     // d_out_edges will contain the sampled edges
@@ -198,17 +199,17 @@ std::tuple<long*, int*, int*, int*, long> k_out_sampling(long* d_row_offsets,
     }
     std::cout << "Number of sampled edges: " << actual_sampled_edges << std::endl;
 
-    // #ifdef DEBUG
-    //     std::vector<uint64_t> sampled_edges(actual_sampled_edges);
-    //     CUDA_CHECK(cudaMemcpy(sampled_edges.data(), d_out_edges.get(),
-    //     actual_sampled_edges * sizeof(uint64_t),
-    //     cudaMemcpyDeviceToHost), "Copying d_out_edges to host failed");
+    #ifdef DEBUG
+        std::vector<uint64_t> sampled_edges(actual_sampled_edges);
+        CUDA_CHECK(cudaMemcpy(sampled_edges.data(), d_out_edges.get(),
+        actual_sampled_edges * sizeof(uint64_t),
+        cudaMemcpyDeviceToHost), "Copying d_out_edges to host failed");
 
-    //     for(auto &edge : sampled_edges) 
-    //         std::cout << "u: " << (edge >> 32) << ", v: " << (edge & 0xFFFFFFFF) << std::endl;
-    //     std::cout << std::endl;
-    // #endif
-    // // ------------------------- end of k-out sampling ------------------------- //
+        for(auto &edge : sampled_edges) 
+            std::cout << "u: " << (edge >> 32) << ", v: " << (edge & 0xFFFFFFFF) << std::endl;
+        std::cout << std::endl;
+    #endif
+    // ------------------------- end of k-out sampling ------------------------- //
     
     // // ------- Create duplicate edges for sampled edges ------- //
     // // d_out_edges_dup arrays is an intermediate arrays used to contains the duplicate edges

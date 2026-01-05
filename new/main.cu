@@ -69,7 +69,7 @@ int main(int argc, char* argv[]) {
             }
         }
         
-        bool g_verbose = false;  // Set to true to enable verbose output
+        bool g_verbose = true;  // Set to true to enable verbose output
         
         std::cout << "\nReading " << get_file_extension(filename) << " file." << std::endl << std::endl;
         undirected_graph g(filename);
@@ -109,11 +109,6 @@ int main(int argc, char* argv[]) {
                               (num_vert + 1) * sizeof(long),
                               cudaMemcpyHostToDevice), "Copying to d_row_offsets failed");  
         
-        // CUDA_CHECK(cudaMalloc(&d_col_indices, num_edges * sizeof(int)), "Allocating d_col_indices failed");
-        // CUDA_CHECK(cudaMemcpy(d_col_indices, g.getEdges().data(),
-                            //   num_edges * sizeof(int),
-                            //   cudaMemcpyHostToDevice), "Copying to d_col_indices failed");  
-
         // this is not unique edges; i.e. contains both (u,v) and (v,u)
         uint64_t* d_edgelist = nullptr;
         CUDA_CHECK(cudaMalloc(&d_edgelist, num_edges * sizeof(uint64_t)), "Allocating d_edgelist failed");
