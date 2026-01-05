@@ -1,34 +1,17 @@
-//---------------------------------------------------------------------
-// Standard Libraries
-//---------------------------------------------------------------------
 #include <iostream>  
-#include <random>
 #include <string>
 #include <filesystem>
 #include <cstdlib>
 #include <set>
 #include <cuda_runtime.h>
 
-//---------------------------------------------------------------------
-// CUDA Utilities
-//---------------------------------------------------------------------
 #include "cuda_utility.cuh"
-
-//---------------------------------------------------------------------
-// Graph data-structure
-//---------------------------------------------------------------------
 #include "graph.cuh"
 
-//---------------------------------------------------------------------
-// Sampling utilities
-//---------------------------------------------------------------------
 #include "sampling.cuh"
-
-//---------------------------------------------------------------------
-// BiConnected Components Utilities
-//---------------------------------------------------------------------
 #include "cuda_bcc/connected_components.cuh"
 #include "cuda_bcc/bcc.cuh"
+#include "final_bcc/vertex_merging.cuh"
 
 //---------------------------------------------------------------------
 // Utility Functions
@@ -158,23 +141,29 @@ int main(int argc, char* argv[]) {
         else
             std::cout << "The sampled graph is connected." << std::endl;
 
-        // step 3: BiConnected Components
-        std::cout << "\n\n========== Computing BICONNECTED COMPONENTS ==========" << std::endl;
-        
-        gpu_bcc g_bcc_ds(num_vert, actual_sampled_edges);
-        
-        // copy csr graph
-        g_bcc_ds.d_vertices = std::get<0>(sampled_edges);
-        g_bcc_ds.d_edges = std::get<1>(sampled_edges);
-        
-        // Copy the edge-list
-        g_bcc_ds.original_u = std::get<2>(sampled_edges);
-        g_bcc_ds.original_v = std::get<3>(sampled_edges);
-        // init data_structures
-        g_bcc_ds.init(num_vert, actual_sampled_edges);
+        /* step 3: BiConnected Components */
+            std::cout << "\n\n========== Computing BICONNECTED COMPONENTS ==========" << std::endl;
+            
+            gpu_bcc g_bcc_ds(num_vert, actual_sampled_edges);
+            
+            // copy csr graph
+            g_bcc_ds.d_vertices = std::get<0>(sampled_edges);
+            g_bcc_ds.d_edges = std::get<1>(sampled_edges);
+            
+            // Copy the edge-list
+            g_bcc_ds.original_u = std::get<2>(sampled_edges);
+            g_bcc_ds.original_v = std::get<3>(sampled_edges);
+            // init data_structures
+            g_bcc_ds.init(num_vert, actual_sampled_edges);
 
-        // start cuda_bcc
-        cuda_bcc(g_bcc_ds);
+            // start cuda_bcc
+            cuda_bcc(g_bcc_ds);
+        /* BCC computation completed */
+
+        /* Step 4: Merge the BCCs to get graph F */
+            std::cout << "\n\n========== Merging BICONNECTED COMPONENTS ==========" << std::endl;
+            vertex_merging(num_vert, g_bcc_ds, d_edgelist, num_edges);
+        /* Vertex Merging completed */
 
     return EXIT_SUCCESS;
 }

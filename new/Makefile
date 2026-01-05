@@ -23,8 +23,7 @@ TARGET := $(BIN_DIR)/main
 MAIN_SRC := main.cu
 
 # CUDA source files
-CUDA_SRCS := $(SRC_DIR)/graph.cu \
-             $(SRC_DIR)/cuda_bcc/bcc.cu \
+CUDA_SRCS := $(SRC_DIR)/cuda_bcc/bcc.cu \
              $(SRC_DIR)/cuda_bcc/bcc_memory_utils.cu \
              $(SRC_DIR)/cuda_bcc/bfs.cu \
              $(SRC_DIR)/cuda_bcc/connected_components.cu \
@@ -32,6 +31,8 @@ CUDA_SRCS := $(SRC_DIR)/graph.cu \
              $(SRC_DIR)/cuda_bcc/lca.cu \
              $(SRC_DIR)/sampling/gpu-csr.cu \
              $(SRC_DIR)/sampling/sampling.cu \
+			 $(SRC_DIR)/final_bcc/vertex_merging.cu \
+			 $(SRC_DIR)/utility/graph.cu \
              $(SRC_DIR)/utility/cuda_utility.cu
 
 # C++ source files (non-CUDA)
