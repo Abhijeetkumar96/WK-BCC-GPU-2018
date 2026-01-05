@@ -1,9 +1,9 @@
-#include "timer.hpp"
-#include "utility.hpp"
+// #include "timer.hpp"
+// #include "utility.hpp"
 
-#include "lca.cuh"
-#include "bcc_memory_utils.cuh"
-#include "connected_components.cuh"
+#include "cuda_bcc/lca.cuh"
+#include "cuda_bcc/bcc_memory_utils.cuh"
+#include "cuda_bcc/connected_components.cuh"
 
 #define DEBUG
 
