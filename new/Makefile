@@ -35,9 +35,7 @@ CUDA_SRCS := $(SRC_DIR)/graph.cu \
              $(SRC_DIR)/utility/cuda_utility.cu
 
 # C++ source files (non-CUDA)
-CPP_SRCS := $(SRC_DIR)/cuda_bcc/checker_v1.cpp \
-            $(SRC_DIR)/cuda_bcc/explicit_bcc_checker.cpp \
-            $(SRC_DIR)/cuda_bcc/utility.cpp
+CPP_SRCS := $(SRC_DIR)/cuda_bcc/utility.cpp
 
 # Object files
 CUDA_OBJS := $(patsubst $(SRC_DIR)/%.cu,$(OBJ_DIR)/%.o,$(CUDA_SRCS))
