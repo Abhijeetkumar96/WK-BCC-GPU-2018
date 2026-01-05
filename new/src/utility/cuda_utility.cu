@@ -52,7 +52,7 @@ void kernelPrintArray(int* d_arr, int numItems) {
 }
 
 void kernelPrintCSRUnweighted(long* d_rowPtr, int* d_colIdx, int numRows) {
-    print_csr_unweighted<<<1, 1, 0, stream>>>(d_rowPtr, d_colIdx, numRows);
-    cudaStreamSynchronize(stream); 
+    print_csr_unweighted<<<1, 1>>>(d_rowPtr, d_colIdx, numRows);
+    CUDA_CHECK(cudaDeviceSynchronize(), "Failed to synchronize print_csr_unweighted");
 }
 
