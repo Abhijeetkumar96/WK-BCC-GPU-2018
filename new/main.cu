@@ -133,31 +133,31 @@ int main(int argc, char* argv[]) {
         int* d_V_ptr = std::get<3>(sampled_edges);
         long actual_sampled_edges = std::get<4>(sampled_edges);
 
-        // // step 2: Connected Components
-        // std::cout << "\n\n========== CONNECTED COMPONENTS TEST ==========" << std::endl;
-        // int num_cc = connected_comp(actual_sampled_edges, d_U_ptr, d_V_ptr, num_vert);
+        // step 2: Connected Components
+        std::cout << "\n\n========== CONNECTED COMPONENTS TEST ==========" << std::endl;
+        int num_cc = connected_comp(actual_sampled_edges, d_U_ptr, d_V_ptr, num_vert);
         
-        // if(num_cc > 1)
-        //     std::cout << "The sampled graph is disconnected with " << num_cc << " connected components." << std::endl;
+        if(num_cc > 1)
+            std::cout << "The sampled graph is disconnected with " << num_cc << " connected components." << std::endl;
 
-        // // step 3: BiConnected Components
-        // std::cout << "\n\n========== Computing BICONNECTED COMPONENTS ==========" << std::endl;
+        // step 3: BiConnected Components
+        std::cout << "\n\n========== Computing BICONNECTED COMPONENTS ==========" << std::endl;
         
-        // gpu_bcc g_bcc_ds(num_vert, actual_sampled_edges);
+        gpu_bcc g_bcc_ds(num_vert, actual_sampled_edges);
         
-        // // copy csr graph
-        // g_bcc_ds.d_vertices = sampled_edges.first;
-        // g_bcc_ds.d_edges = sampled_edges.second;
+        // copy csr graph
+        g_bcc_ds.d_vertices = sampled_edges.first;
+        g_bcc_ds.d_edges = sampled_edges.second;
         
-        // // Copy the edge-list
-        // g_bcc_ds.original_u = sampled_edges.third;
-        // g_bcc_ds.original_v = sampled_edges.fourth;
+        // Copy the edge-list
+        g_bcc_ds.original_u = sampled_edges.third;
+        g_bcc_ds.original_v = sampled_edges.fourth;
 
-        // // init data_structures
-        // g_bcc_ds.init(num_vert, actual_sampled_edges);
+        // init data_structures
+        g_bcc_ds.init(num_vert, actual_sampled_edges);
 
-        // // start cuda_bcc
-        // cuda_bcc(g_bcc_ds);
+        // start cuda_bcc
+        cuda_bcc(g_bcc_ds);
 
     return EXIT_SUCCESS;
 }
