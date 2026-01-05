@@ -64,7 +64,7 @@ void incl_scan(
 
 	// Free temporary storage
 	CUDA_CHECK(cudaFree(d_temp_storage), "Failed to free temporary storage for InclusiveSum");
-	
+
 }
 
 int update_bcc_numbers(gpu_bcc& g_bcc_ds, int numVert) {
@@ -112,9 +112,9 @@ int update_bcc_numbers(gpu_bcc& g_bcc_ds, int numVert) {
 
     if(g_verbose) {
     	std::cout << "BCC numbers:" << std::endl;
-    	kernelPrintArray(d_bcc_num, numVert, computeStream);
+    	kernelPrintArray(d_bcc_num, numVert);
     	std::cout << "Cut vertex status:" << std::endl;
-    	kernelPrintArray(d_cut_vertex, numVert, computeStream);
+    	kernelPrintArray(d_cut_vertex, numVert);
     }
 
     return bcg_num_vert;
