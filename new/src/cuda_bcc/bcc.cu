@@ -19,6 +19,107 @@
 
 #define DEBUG
 
+__global__ 
+void update_bcc_flag_kernel(int* d_cut_vertex, int* d_bcc_num, int* d_flag, int numVert) {
+	int i = blockIdx.x * blockDim.x + threadIdx.x;
+	if(i < numVert) {
+		if(!d_cut_vertex[i]) {
+			d_flag[d_bcc_num[i]] = 1;
+		}
+	}
+}
+
+__global__ 
+void update_bcc_number_kernel(int* d_cut_vertex, int* d_bcc_num, int* bcc_ps, int* cut_ps, int numVert) {
+	int i = blockIdx.x * blockDim.x + threadIdx.x;
+	// if(i == 0) update_bcg_num_vert;
+	if(i < numVert) {
+		if(!d_cut_vertex[i]) {
+			d_bcc_num[i] = bcc_ps[d_bcc_num[i]] - 1;
+		}
+		else
+			d_bcc_num[i] = bcc_ps[numVert - 1] + cut_ps[i] - 1;
+	}
+}
+
+// inclusive prefix_sum
+void incl_scan(
+	int*& d_in, 
+	int*& d_out, 
+	int& num_items) {
+
+    size_t temp_storage_bytes = 0;
+    cudaError_t status;
+	void* d_temp_storage = nullptr;
+	// Determine temporary device storage requirements
+    status = cub::DeviceScan::InclusiveSum(d_temp_storage, temp_storage_bytes, d_in, d_out, num_items);
+    CUDA_CHECK(status, "Error in CUB InclusiveSum");
+    CUDA_CHECK(cudaMalloc(&d_temp_storage, temp_storage_bytes), "Failed to allocate temporary storage for InclusiveSum");
+	CUDA_CHECK(cudaDeviceSynchronize(), "Failed to synchronize before InclusiveSum");
+
+    // Run inclusive prefix sum
+    status = cub::DeviceScan::InclusiveSum(d_temp_storage, temp_storage_bytes, d_in, d_out, num_items);
+    CUDA_CHECK(status, "Error in CUB InclusiveSum");
+	CUDA_CHECK(cudaDeviceSynchronize(), "Failed to synchronize after InclusiveSum");
+
+	// Free temporary storage
+	CUDA_CHECK(cudaFree(d_temp_storage), "Failed to free temporary storage for InclusiveSum");
+	
+}
+
+int update_bcc_numbers(gpu_bcc& g_bcc_ds, int numVert) {
+    int* d_bcc_flag 	= 	g_bcc_ds.d_bcc_flag;
+    int* d_bcc_ps 		= 	g_bcc_ds.d_rep;   // reusing few arrays
+    int* d_cut_ps 		= 	g_bcc_ds.d_level; // reusing few arrays
+    
+    int* d_cut_vertex 	= 	g_bcc_ds.d_cut_vertex;
+    int* d_bcc_num 		= 	g_bcc_ds.d_imp_bcc_num;
+
+    int numThreads = static_cast<int>(maxThreadsPerBlock);
+    size_t numBlocks = (numVert + numThreads - 1) / numThreads;
+    
+    update_bcc_flag_kernel<<<numBlocks, numThreads>>>(d_cut_vertex, d_bcc_num, d_bcc_flag, numVert);
+    CUDA_CHECK(cudaDeviceSynchronize(), "..");
+
+    incl_scan(d_bcc_flag,   d_bcc_ps, numVert);
+    incl_scan(d_cut_vertex, d_cut_ps, numVert);
+
+    // pinned memory
+    int* h_max_ps_bcc = new int;
+	int* h_max_ps_cut_vertex = new int;
+
+    CUDA_CHECK(cudaDeviceSynchronize(), "Failed to synchronize stream after copying max prefix sums");
+
+    CUDA_CHECK(cudaMemcpy(h_max_ps_bcc, &d_bcc_ps[numVert - 1], sizeof(int), cudaMemcpyDeviceToHost), "Failed to copy back max_ps_bcc.");
+    CUDA_CHECK(cudaMemcpy(h_max_ps_cut_vertex, &d_cut_ps[numVert - 1], sizeof(int), cudaMemcpyDeviceToHost), "Failed to copy back max_ps_cut_vertex.");
+    
+    CUDA_CHECK(cudaDeviceSynchronize(), "Failed to synchronize stream after copying max prefix sums");
+
+	std::cout << "max_ps_bcc: " << *h_max_ps_bcc << "\n";
+	std::cout << "max_ps_cut_vertex: " << *h_max_ps_cut_vertex << "\n";
+
+    int bcg_num_vert = *h_max_ps_bcc + *h_max_ps_cut_vertex;
+
+    update_bcc_number_kernel<<<numBlocks, numThreads>>>(
+    	d_cut_vertex, 
+    	d_bcc_num, 
+    	d_bcc_ps, 
+    	d_cut_ps, 
+    	numVert
+    );
+
+    CUDA_CHECK(cudaDeviceSynchronize(), "Failed to synchronize stream after copying max prefix sums");
+
+    if(g_verbose) {
+    	std::cout << "BCC numbers:" << std::endl;
+    	kernelPrintArray(d_bcc_num, numVert, computeStream);
+    	std::cout << "Cut vertex status:" << std::endl;
+    	kernelPrintArray(d_cut_vertex, numVert, computeStream);
+    }
+
+    return bcg_num_vert;
+}
+
 void cuda_bcc(gpu_bcc& g_bcc_ds) {
 
 	long numEdges 	= g_bcc_ds.numEdges; // numEdges is unique edge count (only (2,1), not (1,2)).
@@ -81,4 +182,6 @@ void cuda_bcc(gpu_bcc& g_bcc_ds) {
     // Step 6: Update cut vertex status and cut - edge status
     // Step 7: Update implicit bcc labels
     assign_cut_vertex_BCC(g_bcc_ds, root, child_of_root);
+
+	g_bcc_ds.numVert = update_bcc_numbers(g_bcc_ds, numVert);
 }

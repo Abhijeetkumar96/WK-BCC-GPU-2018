@@ -26,6 +26,9 @@ gpu_bcc::gpu_bcc(int vertices, long edges) : numVert(vertices), numEdges(edges) 
     CUDA_CHECK(cudaMalloc(&d_baseV,      numEdges * sizeof(int)), "Failed to allocate memory for d_baseV");
     CUDA_CHECK(cudaMalloc(&d_baseVertex, numEdges * sizeof(int)), "Failed to allocate memory for d_baseVertex");
 
+    // For making the bcc numbers continuous 
+    CUDA_CHECK(cudaMalloc(&d_bcc_flag, vert_size), "Failed to allocate memory for d_bcc_flag");
+
     // Common flag for bfs and cc
     CUDA_CHECK(cudaMalloc(&d_flag,                  sizeof(int)), "Unable to allocate flag value");
 }

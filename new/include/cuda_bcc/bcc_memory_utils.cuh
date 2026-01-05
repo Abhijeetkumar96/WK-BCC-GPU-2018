@@ -39,6 +39,9 @@ public:
     
     // Connected Components (CC) specific parameters
     int *d_baseU, *d_baseV, *d_rep, *d_flag;
+
+    // For making the bcc numbers continuous
+    int* d_bcc_flag;
 };
 
 #endif // BCC_MEM_UTILS_H
