@@ -6,6 +6,7 @@
 #include <string>
 #include <filesystem>
 #include <cstdlib>
+#include <set>
 #include <cuda_runtime.h>
 
 //---------------------------------------------------------------------
@@ -136,8 +137,20 @@ int main(int argc, char* argv[]) {
 
         // step 2: Connected Components
         std::cout << "\n\n========== CONNECTED COMPONENTS TEST ==========" << std::endl;
-        int num_cc = connected_comp(actual_sampled_edges, d_U_ptr, d_V_ptr, num_vert);
+        int* d_rep, int* d_flag;
+        CUDA_CHECK(cudaMalloc(&d_rep, num_vert * sizeof(int)), "Allocating d_rep failed");
+        CUDA_CHECK(cudaMalloc(&d_flag, sizeof(int)), "Allocating d_flag failed");
+        connected_comp(actual_sampled_edges, d_U_ptr, d_V_ptr, num_vert, d_rep, d_flag);
         
+        // copy d_rep to host to get number of connected components
+        std::vector<int> h_rep(num_vert);
+        CUDA_CHECK(cudaMemcpy(h_rep.data(), d_rep, num_vert * sizeof(int), cudaMemcpyDeviceToHost), "Copying d_rep to host failed");
+        std::set<int> unique_reps;
+        for (int i = 0; i < num_vert; ++i) {
+            unique_reps.insert(h_rep[i]);
+        }
+        int num_cc = unique_reps.size();
+
         if(num_cc > 1)
             std::cout << "The sampled graph is disconnected with " << num_cc << " connected components." << std::endl;
 
