@@ -26,7 +26,8 @@
 //---------------------------------------------------------------------
 // BiConnected Components Utilities
 //---------------------------------------------------------------------
-// #include "cuda_bcc/bcc.cuh"
+#include "cuda_bcc/connected_components.cuh"
+#include "cuda_bcc/bcc.cuh"
 
 //---------------------------------------------------------------------
 // Utility Functions
