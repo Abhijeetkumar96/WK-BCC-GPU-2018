@@ -56,7 +56,7 @@ void k_out_sampling_kernel(
 
 void remove_duplicates(
     // input:
-    uint64_t* d_edges, long& num_edges,
+    uint64_t* d_edges, long num_edges,
     // output:
     uint64_t*& d_out, long& h_num_unique) {
     size_t temp_storage_bytes = 0;    
@@ -149,7 +149,7 @@ std::tuple<long*, int*, int*, int*, long> k_out_sampling(long* d_row_offsets,
     // print the flag array for debugging
     #ifdef DEBUG
         std::vector<int> h_flags(num_edges);
-        cudaMemcpy(h_flags.data(), d_flags, num_edges * sizeof(int), cudaMemcpyDeviceToHost);
+        cudaMemcpy(h_flags.data(), d_flags.get(), num_edges * sizeof(int), cudaMemcpyDeviceToHost);
         std::cout << "Flags array: \n"; 
         for (int i = 0; i < num_edges; ++i) {
             std::cout << h_flags[i] << " ";
