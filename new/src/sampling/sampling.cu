@@ -196,67 +196,68 @@ std::tuple<long*, int*, int*, int*, long> k_out_sampling(long* d_row_offsets,
     std::assert(actual_sampled_edges <= (long)k * (long)num_vert);
     std::cout << "Number of sampled edges: " << actual_sampled_edges << std::endl;
 
-    #ifdef DEBUG
-        std::vector<uint64_t> sampled_edges(actual_sampled_edges);
-        CUDA_CHECK(cudaMemcpy(sampled_edges.data(), d_out_edges.get(),
-        actual_sampled_edges * sizeof(uint64_t),
-        cudaMemcpyDeviceToHost), "Copying d_out_edges to host failed");
+    // #ifdef DEBUG
+    //     std::vector<uint64_t> sampled_edges(actual_sampled_edges);
+    //     CUDA_CHECK(cudaMemcpy(sampled_edges.data(), d_out_edges.get(),
+    //     actual_sampled_edges * sizeof(uint64_t),
+    //     cudaMemcpyDeviceToHost), "Copying d_out_edges to host failed");
 
-        for(auto &edge : sampled_edges) 
-            std::cout << "u: " << (edge >> 32) << ", v: " << (edge & 0xFFFFFFFF) << std::endl;
-        std::cout << std::endl;
-    #endif
-    // ------------------------- end of k-out sampling ------------------------- //
+    //     for(auto &edge : sampled_edges) 
+    //         std::cout << "u: " << (edge >> 32) << ", v: " << (edge & 0xFFFFFFFF) << std::endl;
+    //     std::cout << std::endl;
+    // #endif
+    // // ------------------------- end of k-out sampling ------------------------- //
     
-    // ------- Create duplicate edges for sampled edges ------- //
-    // d_out_edges_dup arrays is an intermediate arrays used to contains the duplicate edges
-    // e.g. For (0,1), I have (1, 0) as well.
-    d_vector<uint64_t> d_out_edges_dup(2 * k * num_vert);
+    // // ------- Create duplicate edges for sampled edges ------- //
+    // // d_out_edges_dup arrays is an intermediate arrays used to contains the duplicate edges
+    // // e.g. For (0,1), I have (1, 0) as well.
+    // d_vector<uint64_t> d_out_edges_dup(2 * k * num_vert);
 
-    // the sampled edges are in d_out_edges 
-    // now create duplicates in d_out_edges_dup as for every (u, v), as there maynot be (v, u) 
-    gridSize = (actual_sampled_edges + blockSize - 1) / blockSize;
-    duplicate_edges_kernel<<<gridSize, blockSize>>>(
-        d_out_edges.get(),
-        d_out_edges_dup.get(),
-        actual_sampled_edges
-    );
-    CUDA_CHECK(cudaDeviceSynchronize(), "duplicate_edges_kernel launch failed");        
-    // ------- end of duplicate edges creation ------- //
+    // // the sampled edges are in d_out_edges 
+    // // now create duplicates in d_out_edges_dup as for every (u, v), as there maynot be (v, u) 
+    // gridSize = (actual_sampled_edges + blockSize - 1) / blockSize;
+    // duplicate_edges_kernel<<<gridSize, blockSize>>>(
+    //     d_out_edges.get(),
+    //     d_out_edges_dup.get(),
+    //     actual_sampled_edges
+    // );
+    // CUDA_CHECK(cudaDeviceSynchronize(), "duplicate_edges_kernel launch failed");        
+    // // ------- end of duplicate edges creation ------- //
 
-    // ------- Remove duplicates from d_out_edges_dup ------- //
-    d_vector<uint64_t> d_out_edges_unique(2 * k * num_vert);
-    // Remove duplicates from d_out_edges_dup
+    // // ------- Remove duplicates from d_out_edges_dup ------- //
+    // d_vector<uint64_t> d_out_edges_unique(2 * k * num_vert);
+    // // Remove duplicates from d_out_edges_dup
 
-    long h_num_unique = 0;
-    remove_duplicates(d_out_edges_dup.get(), 2 * actual_sampled_edges, d_out_edges_unique.get(), h_num_unique);
+    // long h_num_unique = 0;
+    // remove_duplicates(d_out_edges_dup.get(), 2 * actual_sampled_edges, d_out_edges_unique.get(), h_num_unique);
     
-    // Free temporary device memory
-    CUDA_CHECK(cudaFree(d_num_selected), "Freeing d_num_selected failed");
-    CUDA_CHECK(cudaFree(d_temp), "Freeing d_temp failed");
-    // ------- end of removing duplicates ------- //
+    // // Free temporary device memory
+    // CUDA_CHECK(cudaFree(d_num_selected), "Freeing d_num_selected failed");
+    // CUDA_CHECK(cudaFree(d_temp), "Freeing d_temp failed");
+    // // ------- end of removing duplicates ------- //
 
-    // ------- csr creation from sampled unique edges ------- //
-    /* final output edges are in d_out_edges_unique
-    and size is h_num_unique
-    create csr out of it */
+    // // ------- csr creation from sampled unique edges ------- //
+    // /* final output edges are in d_out_edges_unique
+    // and size is h_num_unique
+    // create csr out of it */
 
-    // ip: edgelist, edge count, num_vert
-    // op: csr arrays (d_vertices & d_edges) and unique edges without duplicates (d_U & d_V)
-    d_vector<long> d_vertices(num_vert + 1, 0);
-    d_vector<int> d_edges(h_num_unique, 0);
-    d_vector<int> d_U(h_num_unique/2);
-    d_vector<int> d_V(h_num_unique/2);
+    // // ip: edgelist, edge count, num_vert
+    // // op: csr arrays (d_vertices & d_edges) and unique edges without duplicates (d_U & d_V)
+    // d_vector<long> d_vertices(num_vert + 1, 0);
+    // d_vector<int> d_edges(h_num_unique, 0);
+    // d_vector<int> d_U(h_num_unique/2);
+    // d_vector<int> d_V(h_num_unique/2);
 
-    gpu_csr(d_out_edges_unique.get(), h_num_unique, num_vert,
-        d_vertices.get(), d_edges.get(),
-        d_U.get(), d_V.get());
+    // gpu_csr(d_out_edges_unique.get(), h_num_unique, num_vert,
+    //     d_vertices.get(), d_edges.get(),
+    //     d_U.get(), d_V.get());
     
-    long* d_vertices_ptr = d_vertices.release();
-    int* d_edges_ptr = d_edges.release();
-    int* d_U_ptr = d_U.release();
-    int* d_V_ptr = d_V.release();
-    // ------- end of csr creation -------
+    // long* d_vertices_ptr = d_vertices.release();
+    // int* d_edges_ptr = d_edges.release();
+    // int* d_U_ptr = d_U.release();
+    // int* d_V_ptr = d_V.release();
+    // // ------- end of csr creation -------
 
-    return {d_vertices_ptr, d_edges_ptr, d_U_ptr, d_V_ptr, h_num_unique/2};
+    // return {d_vertices_ptr, d_edges_ptr, d_U_ptr, d_V_ptr, h_num_unique/2};
+    return {nullptr, nullptr, nullptr, nullptr, nullptr};
 }
