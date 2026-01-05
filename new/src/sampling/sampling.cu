@@ -261,6 +261,21 @@ std::tuple<long*, int*, int*, int*, long> k_out_sampling(long* d_row_offsets,
     int* d_V_ptr = d_V.release();
     // ------- end of csr creation -------
 
+    // print all edges
+    #ifdef DEBUG
+        std::vector<uint64_t> h_final_edges(h_num_unique);
+        CUDA_CHECK(cudaMemcpy(h_final_edges.data(), d_out_edges_unique.get(),
+            h_num_unique * sizeof(uint64_t),
+            cudaMemcpyDeviceToHost), "Copying final edges to host failed"); 
+        std::cout << "Final unique edges after k-out sampling: \n";
+        for (size_t i = 0; i < h_num_unique; ++i) {
+            uint64_t e = h_final_edges[i];
+            uint32_t u = e >> 32;
+            uint32_t v = e & 0xFFFFFFFFu;
+            std::cout << "u: " << u << ", v: " << v << std::endl;
+        }
+    #endif
+
     return {d_vertices_ptr, d_edges_ptr, d_U_ptr, d_V_ptr, h_num_unique/2};
     // return {nullptr, nullptr, nullptr, nullptr, 0};
 }
