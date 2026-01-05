@@ -136,7 +136,7 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
     int* d_U_ptr = d_U.release();
     int* d_V_ptr = d_V.release();
     
-    gpu_bcc g_bcc_ds_(num_vert, actual_sampled_edges);            
+    gpu_bcc g_bcc_ds_(num_vert, num_edges/2);            
     // copy csr graph
     g_bcc_ds_.d_vertices = std::get<0>(sampled_edges);
     g_bcc_ds_.d_edges = std::get<1>(sampled_edges);
