@@ -139,6 +139,7 @@ int main(int argc, char* argv[]) {
         std::cout << "\n\n========== CONNECTED COMPONENTS TEST ==========" << std::endl;
         int* d_rep = nullptr;
         int* d_flag = nullptr;
+
         CUDA_CHECK(cudaMalloc(&d_rep, num_vert * sizeof(int)), "Allocating d_rep failed");
         CUDA_CHECK(cudaMalloc(&d_flag, sizeof(int)), "Allocating d_flag failed");
         connected_comp(actual_sampled_edges, d_U_ptr, d_V_ptr, num_vert, d_rep, d_flag);
@@ -161,13 +162,12 @@ int main(int argc, char* argv[]) {
         gpu_bcc g_bcc_ds(num_vert, actual_sampled_edges);
         
         // copy csr graph
-        g_bcc_ds.d_vertices = sampled_edges.first;
-        g_bcc_ds.d_edges = sampled_edges.second;
+        g_bcc_ds.d_vertices = std::get<0>(sampled_edges);
+        g_bcc_ds.d_edges = std::get<1>(sampled_edges);
         
         // Copy the edge-list
-        g_bcc_ds.original_u = sampled_edges.third;
-        g_bcc_ds.original_v = sampled_edges.fourth;
-
+        g_bcc_ds.original_u = std::get<2>(sampled_edges);
+        g_bcc_ds.original_v = std::get<3>(sampled_edges);
         // init data_structures
         g_bcc_ds.init(num_vert, actual_sampled_edges);
 
