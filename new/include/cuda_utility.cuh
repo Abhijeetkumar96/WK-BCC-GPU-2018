@@ -12,6 +12,7 @@
 #include <fstream>
 #include <string>
 #include <vector>
+#include <chrono>
 #include <cub/cub.cuh>
 #include <cuda_runtime.h>
 
@@ -285,6 +286,28 @@ public:
 private:
     size_t count_;
     T* ptr_;
+};
+
+//---------------------------------------------------------------------
+// Timer Class for Performance Measurement
+//---------------------------------------------------------------------
+class Timer {
+public:
+    Timer() : start_time_(std::chrono::high_resolution_clock::now()) {}
+    
+    ~Timer() = default;
+    
+    double elapsed() const {
+        auto end_time = std::chrono::high_resolution_clock::now();
+        return std::chrono::duration<double>(end_time - start_time_).count();
+    }
+    
+    void reset() {
+        start_time_ = std::chrono::high_resolution_clock::now();
+    }
+
+private:
+    std::chrono::high_resolution_clock::time_point start_time_;
 };
 
 #endif // CUDA_UTILITY_H

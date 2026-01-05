@@ -4,6 +4,8 @@
 #include "cuda_bcc/lca.cuh"
 #include "cuda_bcc/bcc_memory_utils.cuh"
 #include "cuda_bcc/connected_components.cuh"
+#include "cuda_bcc/utility.hpp"
+#include "cuda_utility.cuh"
 
 #define DEBUG
 

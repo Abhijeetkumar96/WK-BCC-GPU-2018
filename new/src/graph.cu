@@ -2,8 +2,8 @@
 #include <cassert>
 #include <cuda_runtime.h>
 
-#include "graph/graph.cuh"
-#include "utility/cuda_utility.cuh"
+#include "graph.cuh"
+#include "cuda_utility.cuh"
 
 undirected_graph::undirected_graph(const std::string& filename) : filepath(filename) {
     try {

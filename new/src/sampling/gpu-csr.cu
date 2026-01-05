@@ -18,8 +18,8 @@
 //---------------------------------------------------------------------
 // CSR Specific funtions & utilities
 //---------------------------------------------------------------------
-#include "cuda_bcc/cuda_csr.cuh"
-#include "utility/cuda_utility.cuh"
+#include "gpu_csr.cuh"
+#include "cuda_utility.cuh"
 
 #define DEBUG
 

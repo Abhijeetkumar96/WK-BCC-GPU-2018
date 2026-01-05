@@ -6,6 +6,12 @@
 #include <string>
 #include <filesystem>
 #include <cstdlib>
+#include <cuda_runtime.h>
+
+//---------------------------------------------------------------------
+// CUDA Utilities
+//---------------------------------------------------------------------
+#include "cuda_utility.cuh"
 
 //---------------------------------------------------------------------
 // Graph data-structure
@@ -121,13 +127,12 @@ int main(int argc, char* argv[]) {
 
         // input: d_row_offsets, d_col_indices, num_vert, num_edges, k
         // output: sampled edges on device
-        long num_sampled_edges = 0;
         auto sampled_edges = k_out_sampling(
             d_row_offsets, 
             d_edgelist,
             num_vert, 
             num_edges, 
-            k, num_sampled_edges);
+            k);
 
         int* d_U_ptr = std::get<2>(sampled_edges);
         int* d_V_ptr = std::get<3>(sampled_edges);

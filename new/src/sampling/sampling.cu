@@ -168,8 +168,8 @@ std::tuple<long*, int*, int*, int*, long> k_out_sampling(long* d_row_offsets,
     cub::DeviceSelect::Flagged(
         d_temp, temp_bytes,
         d_edgelist,
-        d_flags,
-        d_out_edges,
+        d_flags.get(),
+        d_out_edges.get(),
         d_num_selected,
         num_edges
     );
@@ -181,8 +181,8 @@ std::tuple<long*, int*, int*, int*, long> k_out_sampling(long* d_row_offsets,
     cub::DeviceSelect::Flagged(
         d_temp, temp_bytes,
         d_edgelist,
-        d_flags,
-        d_out_edges,
+        d_flags.get(),
+        d_out_edges.get(),
         d_num_selected,
         num_edges
     );
@@ -198,7 +198,7 @@ std::tuple<long*, int*, int*, int*, long> k_out_sampling(long* d_row_offsets,
 
     #ifdef DEBUG
         std::vector<uint64_t> sampled_edges(actual_sampled_edges);
-        CUDA_CHECK(cudaMemcpy(sampled_edges.data(), d_out_edges,
+        CUDA_CHECK(cudaMemcpy(sampled_edges.data(), d_out_edges.get(),
         actual_sampled_edges * sizeof(uint64_t),
         cudaMemcpyDeviceToHost), "Copying d_out_edges to host failed");
 

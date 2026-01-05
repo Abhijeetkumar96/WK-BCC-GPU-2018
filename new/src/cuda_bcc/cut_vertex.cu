@@ -1,5 +1,5 @@
 #include "cuda_bcc/cut_vertex.cuh"
-#include "cuda_bcc/cuda_utility.cuh"
+#include "cuda_utility.cuh"
 #include "cuda_bcc/bcc_memory_utils.cuh"
 
 #include "cuda_bcc/utility.hpp"

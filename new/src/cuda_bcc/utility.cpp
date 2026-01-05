@@ -4,7 +4,7 @@
 #include <iostream>
 #include <filesystem>
 
-#include "utility.hpp"
+#include "cuda_bcc/utility.hpp"
 
 bool verify(const std::vector<long>& arr_1, const std::vector<long>& arr_2) {
     if(arr_1.size() != arr_2.size()) {

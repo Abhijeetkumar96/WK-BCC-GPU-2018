@@ -1,4 +1,4 @@
-#include "utility/cuda_utility.cuh"
+#include "cuda_utility.cuh"
 
 /* Declaring the kernel function as static to limit its scope to this translation unit.
     This prevents linkage issues (e.g., multiple definition errors) when the same kernel
