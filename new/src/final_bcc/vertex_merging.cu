@@ -1,6 +1,44 @@
 #include "final_bcc/vertex_merging.cuh"
 #include "cuda_utility.cuh"
 
+__global__
+void create_condensed_graph(uint64_t* d_edgelist, long num_edges,
+                             int* d_imp_bcc_num, uint64_t* d_new_edgelist) {
+    long idx = blockIdx.x * blockDim.x + threadIdx.x;
+    if(idx < num_edges) {
+        uint64_t edge = d_edgelist[idx];
+        int u = static_cast<int>(edge >> 32);
+        int v = static_cast<int>(edge & 0xFFFFFFFF);
+
+        int new_u = d_imp_bcc_num[u];
+        int new_v = d_imp_bcc_num[v];
+
+        uint64_t new_edge = (static_cast<uint64_t>(new_u) << 32) | static_cast<uint64_t>(new_v);
+        d_new_edgelist[idx] = new_edge;
+    }
+}
+
+// Kernel to mark self-loops and duplicates
+__global__ 
+void markForRemoval(uint64_t* d_edges, int* d_flags, size_t num_edges) {
+    int idx = blockIdx.x * blockDim.x + threadIdx.x;
+    if (idx < num_edges) {
+        // Mark self-loops
+        int edges_u = static_cast<int>(d_edges[idx] >> 32);
+        int edges_v = static_cast<int>(d_edges[idx] & 0xFFFFFFFF);
+        if (edges_u == edges_v) {
+            flags[idx] = false;
+        }
+        // Mark duplicates (assuming edges are sorted)
+        else if (idx > 0 && d_edges[idx] == d_edges[idx - 1]) {
+            d_flags[idx] = false;
+        }
+        else {
+            flags[idx] = true;
+        }
+    }
+}
+
 void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, long org_num_edges) {
     int numVert = g_bcc_ds.numVert;
     int* d_imp_bcc_num = g_bcc_ds.d_imp_bcc_num;
@@ -11,4 +49,100 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
         std::cout << "Original BCC numbers before vertex merging:" << std::endl;
         kernelPrintArray(d_imp_bcc_num, org_num_vert);
     }
+    
+    d_vector<uint64_t> d_new_edgelist;
+    long new_num_edges = 0;
+    int numThreads = 1024;
+    size_t numBlocks = (org_num_edges + numThreads - 1) / numThreads
+
+    create_condensed_graph<<< numBlocks, numThreads >>>(d_edgelist, org_num_edges,
+                                       d_imp_bcc_num, d_new_edgelist.get());
+    CUDA_CHECK(cudaDeviceSynchronize(), "create_condensed_graph kernel failed");
+
+    // Sort the packed pairs
+    size_t temp_storage_bytes = 0;
+    void* d_temp_storage = NULL;
+    
+    cudaError_t status;
+    status = cub::DeviceRadixSort::SortKeys(d_temp_storage, temp_storage_bytes, d_new_edgelist.get(), d_new_edgelist.get(), org_num_edges);
+    CUDA_CHECK(status, "Error in CUB SortKeys");
+    CUDA_CHECK(cudaMalloc(&d_temp_storage, temp_storage_bytes), "Failed to allocate temporary storage for CUB SortKeys");
+
+    status = cub::DeviceRadixSort::SortKeys(d_temp_storage, temp_storage_bytes, d_new_edgelist.get(), d_new_edgelist.get(), org_num_edges);
+    CUDA_CHECK(status, "Error in CUB SortKeys");
+
+    CUDA_CHECK(cudaDeviceSynchronize(), "Failed to synchronize stream after copying max prefix sums");
+
+    cudaFree(d_temp_storage);
+
+    // Remove self-loops and duplicates
+    int* d_edge_flags;
+    CUDA_CHECK(cudaMalloc((void**)&d_edge_flags, org_num_edges * sizeof(int)), "Failed to allocate memory for edge flags");
+    markForRemoval<<< numBlocks, numThreads >>>(d_new_edgelist.get(), org_num_edges, d_edge_flags);
+    CUDA_CHECK(cudaDeviceSynchronize(), "mark_for_removal kernel failed");
+
+    // Select unique edges using CUB
+    temp_storage_bytes = 0;
+    d_vector<uint64_t> d_final_edgelist(org_num_edges);
+    d_vector<long> d_num_selected(1);
+    cub::DeviceSelect::Flagged(
+        nullptr, 
+        temp_storage_bytes,
+        d_new_edgelist.get(), 
+        d_edge_flags,
+        d_final_edgelist.get(), 
+        d_num_selected.get(),
+        org_num_edges);
+    CUDA_CHECK(cudaMalloc(&d_temp_storage, temp_storage_bytes), "Allocating temp storage failed");
+
+    cub::DeviceSelect::Flagged(
+        d_temp_storage, 
+        temp_storage_bytes,
+        d_new_edgelist.get(), 
+        d_edge_flags, 
+        d_final_edgelist.get(), 
+        d_num_selected.get(),
+        org_num_edges);
+    CUDA_CHECK(cudaDeviceSynchronize(), "cub::DeviceSelect::Flagged failed");
+    cudaFree(d_temp_storage);
+    cudaFree(d_edge_flags);
+
+    // Copy number of selected edges
+    long h_num_selected = 0;
+    CUDA_CHECK(cudaMemcpy(&h_num_selected, d_num_selected.get(), sizeof(long), cudaMemcpyDeviceToHost), "Copying num_selected failed");     
+    if(g_verbose) {
+        std::cout << "Number of edges after vertex merging (self-loops and duplicates removed): " << h_num_selected << std::endl;
+    }   
+    /* final output edges are in d_final_edgelist and size is d_num_selected.
+        Create csr out of it */
+
+    // ip: edgelist, edge count, num_vert
+    // op: csr arrays (d_vertices & d_edges) and unique edges without duplicates (d_U & d_V)
+    int num_vert = g_bcc_ds.numVert;
+    long num_edges = h_num_selected;
+    d_vector<long> d_vertices(num_vert + 1, 0);
+    d_vector<int> d_edges(num_edges, 0);
+    d_vector<int> d_U(num_edges/2);
+    d_vector<int> d_V(num_edges/2);
+
+    gpu_csr(d_final_edgelist.get(), num_edges, num_vert, d_vertices.get(), d_edges.get(), d_U.get(), d_V.get());
+    
+    long* d_vertices_ptr = d_vertices.release();
+    int* d_edges_ptr = d_edges.release();
+    int* d_U_ptr = d_U.release();
+    int* d_V_ptr = d_V.release();
+    
+    gpu_bcc g_bcc_ds(num_vert, actual_sampled_edges);            
+    // copy csr graph
+    g_bcc_ds.d_vertices = std::get<0>(sampled_edges);
+    g_bcc_ds.d_edges = std::get<1>(sampled_edges);
+    
+    // Copy the edge-list
+    g_bcc_ds.original_u = std::get<2>(sampled_edges);
+    g_bcc_ds.original_v = std::get<3>(sampled_edges);
+    // init data_structures
+    g_bcc_ds.init(num_vert, actual_sampled_edges);
+
+    // start cuda_bcc
+    cuda_bcc(g_bcc_ds);
 }
