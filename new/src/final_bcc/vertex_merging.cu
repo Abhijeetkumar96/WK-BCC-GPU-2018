@@ -129,23 +129,27 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
     d_vector<int> d_U(num_edges/2);
     d_vector<int> d_V(num_edges/2);
 
-    gpu_csr(d_final_edgelist.get(), num_edges, num_vert, d_vertices.get(), d_edges.get(), d_U.get(), d_V.get());
-    
-    long* d_vertices_ptr = d_vertices.release();
-    int* d_edges_ptr = d_edges.release();
-    int* d_U_ptr = d_U.release();
-    int* d_V_ptr = d_V.release();
+    gpu_csr(
+        d_final_edgelist.get(), 
+        num_edges, 
+        num_vert, 
+        // outputs
+        d_vertices.get(), 
+        d_edges.get(), 
+        d_U.get(), 
+        d_V.get());
     
     gpu_bcc g_bcc_ds_(num_vert, num_edges/2);            
     // copy csr graph
-    g_bcc_ds_.d_vertices = std::get<0>(sampled_edges);
-    g_bcc_ds_.d_edges = std::get<1>(sampled_edges);
+    g_bcc_ds_.d_vertices = d_vertices.get();
+    g_bcc_ds_.d_edges = d_edges.get();
     
     // Copy the edge-list
-    g_bcc_ds_.original_u = std::get<2>(sampled_edges);
-    g_bcc_ds_.original_v = std::get<3>(sampled_edges);
+    g_bcc_ds_.original_u = d_U.get();
+    g_bcc_ds_.original_v = d_V.get();
+
     // init data_structures
-    g_bcc_ds_.init(num_vert, actual_sampled_edges);
+    g_bcc_ds_.init(num_vert, num_edges/2);
 
     // start cuda_bcc
     cuda_bcc(g_bcc_ds_);
