@@ -1,7 +1,6 @@
 #include <cuda_runtime.h>
 #include <cub/cub.cuh>
 #include <vector>
-#include <cassert>
 
 #include "cuda_utility.cuh"
 #include "sampling.cuh"
@@ -193,7 +192,10 @@ std::tuple<long*, int*, int*, int*, long> k_out_sampling(long* d_row_offsets,
     CUDA_CHECK(cudaMemcpy(&actual_sampled_edges, d_num_selected,
             sizeof(long), cudaMemcpyDeviceToHost), "Copying d_num_selected to host failed");
 
-    std::assert(actual_sampled_edges <= (long)k * (long)num_vert);
+    if(actual_sampled_edges > (long)k * (long)num_vert) {
+        std::cerr << "Error: actual_sampled_edges > k * num_vert" << std::endl;
+        exit(EXIT_FAILURE);
+    }
     std::cout << "Number of sampled edges: " << actual_sampled_edges << std::endl;
 
     // #ifdef DEBUG
