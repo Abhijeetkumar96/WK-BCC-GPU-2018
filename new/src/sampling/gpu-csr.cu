@@ -84,9 +84,22 @@ void gpu_csr(uint64_t* d_edgelist,
             int* d_V) {
 	
     std::cout << "From gpu-csr: numEdges: " << numEdges << ", numVert: " << numVert << std::endl;
-
-    std::cout << "Generating CSR on GPU..." << std::endl;
-
+    #ifdef DEBUG
+        // print d_edgelist
+        std::cout << "Edgelist input to GPU CSR:\n";
+        std::vector<uint64_t> h_edgelist(numEdges);
+        CUDA_CHECK(cudaMemcpy(h_edgelist.data(), d_edgelist,
+            numEdges * sizeof(uint64_t),
+            cudaMemcpyDeviceToHost), "Copying d_edgelist to host failed");
+        std::cout << "Edgelist:\n";
+        for (size_t i = 0; i < h_edgelist.size(); ++i) {
+            uint64_t e = h_edgelist[i];
+            uint32_t u = e >> 32;
+            uint32_t v = e & 0xFFFFFFFFu;
+            std::cout << "(" << u << ", " << v << ") \n";
+        }
+        std::cout << std::endl;
+    #endif
     // 1.1. Unpack edgelist into two arrays
     d_vector<int> d_U_tmp(numEdges);
     // d_edges serves as d_V_tmp here

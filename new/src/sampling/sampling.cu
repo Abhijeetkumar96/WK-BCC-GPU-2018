@@ -224,7 +224,24 @@ std::tuple<long*, int*, int*, int*, long> k_out_sampling(long* d_row_offsets,
         d_out_edges_dup.get(),
         actual_sampled_edges
     );
-    CUDA_CHECK(cudaDeviceSynchronize(), "duplicate_edges_kernel launch failed");        
+    CUDA_CHECK(cudaDeviceSynchronize(), "duplicate_edges_kernel launch failed");
+    
+    #ifdef DEBUG
+        std::vector<uint64_t> h_out_edges_dup(2 * actual_sampled_edges);
+        CUDA_CHECK(cudaMemcpy(h_out_edges_dup.data(), d_out_edges_dup.get(),
+            2 * actual_sampled_edges * sizeof(uint64_t),
+            cudaMemcpyDeviceToHost), "Copying d_out_edges_dup to host failed");
+        
+        std::cout << "\nSampled Edgelist with duplicates:\n";
+        for (size_t i = 0; i < h_out_edges_dup.size(); ++i) {
+            uint64_t e = h_out_edges_dup[i];
+            uint32_t u = e >> 32;
+            uint32_t v = e & 0xFFFFFFFFu;
+            std::cout << "u: " << u << ", v: " << v << std::endl;
+        }
+        std::cout << std::endl;
+    #endif
+    
     // ------- end of duplicate edges creation ------- //
 
     // ------- Remove duplicates from d_out_edges_dup ------- //
