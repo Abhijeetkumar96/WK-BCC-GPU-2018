@@ -58,7 +58,7 @@ void remove_duplicates(
     // input:
     uint64_t* d_edges, long num_edges,
     // output:
-    uint64_t*& d_out, long& h_num_unique) {
+    uint64_t* d_out, long& h_num_unique) {
     size_t temp_storage_bytes = 0;    
     void* temp_ptr = nullptr;
 
