@@ -1,7 +1,7 @@
 #include <cuda_runtime.h>
 #include <cub/cub.cuh>
 #include <vector>
-#include <stdio.h>
+#include <cassert>
 
 #include "cuda_utility.cuh"
 #include "sampling.cuh"
@@ -259,5 +259,5 @@ std::tuple<long*, int*, int*, int*, long> k_out_sampling(long* d_row_offsets,
     // // ------- end of csr creation -------
 
     // return {d_vertices_ptr, d_edges_ptr, d_U_ptr, d_V_ptr, h_num_unique/2};
-    return {nullptr, nullptr, nullptr, nullptr, nullptr};
+    return {nullptr, nullptr, nullptr, nullptr, 0};
 }
