@@ -17,7 +17,7 @@ OBJ_DIR := obj
 BIN_DIR := bin
 
 # Target
-TARGET := $(BIN_DIR)/bcc_gpu
+TARGET := $(BIN_DIR)/main
 
 # Main source file
 MAIN_SRC := main.cu
