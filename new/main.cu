@@ -155,6 +155,8 @@ int main(int argc, char* argv[]) {
 
         if(num_cc > 1)
             std::cout << "The sampled graph is disconnected with " << num_cc << " connected components." << std::endl;
+        else
+            std::cout << "The sampled graph is connected." << std::endl;
 
         // step 3: BiConnected Components
         std::cout << "\n\n========== Computing BICONNECTED COMPONENTS ==========" << std::endl;
