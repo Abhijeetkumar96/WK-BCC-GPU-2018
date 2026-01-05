@@ -9,6 +9,6 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
     // print original BCC numbers
     if(g_verbose) {
         std::cout << "Original BCC numbers before vertex merging:" << std::endl;
-        kernelPrintArray(d_imp_bcc_num, numVert);
+        kernelPrintArray(d_imp_bcc_num, org_num_vert);
     }
 }
