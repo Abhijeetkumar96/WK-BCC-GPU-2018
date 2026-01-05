@@ -1,5 +1,12 @@
 #include "cuda_utility.cuh"
 
+//---------------------------------------------------------------------
+// Global Variable Definitions
+//---------------------------------------------------------------------
+bool checker = false;
+bool g_verbose = false;
+long maxThreadsPerBlock = 1024;
+
 /* Declaring the kernel function as static to limit its scope to this translation unit.
     This prevents linkage issues (e.g., multiple definition errors) when the same kernel
     might be included or compiled in different parts of the project. */

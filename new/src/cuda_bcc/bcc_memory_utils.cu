@@ -5,7 +5,7 @@ gpu_bcc::gpu_bcc(int vertices, long edges) : numVert(vertices), numEdges(edges) 
     
     E = 2 * numEdges; // Two times the original edges count
 
-    size_t size = E * sizeof(int);
+    // size_t size = E * sizeof(int);
     size_t vert_size = numVert * sizeof(int);
 
     // Allocate arrays for spanning tree output
