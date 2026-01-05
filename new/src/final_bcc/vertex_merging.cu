@@ -1,6 +1,10 @@
 #include "final_bcc/vertex_merging.cuh"
 #include "cuda_utility.cuh"
 
+#include "sampling.cuh"
+#include "gpu_csr.cuh"
+#include "cuda_bcc/bcc.cuh"
+
 __global__
 void create_condensed_graph(uint64_t* d_edgelist, long num_edges,
                              int* d_imp_bcc_num, uint64_t* d_new_edgelist) {
@@ -27,14 +31,14 @@ void markForRemoval(uint64_t* d_edges, int* d_flags, size_t num_edges) {
         int edges_u = static_cast<int>(d_edges[idx] >> 32);
         int edges_v = static_cast<int>(d_edges[idx] & 0xFFFFFFFF);
         if (edges_u == edges_v) {
-            flags[idx] = false;
+            d_flags[idx] = false;
         }
         // Mark duplicates (assuming edges are sorted)
         else if (idx > 0 && d_edges[idx] == d_edges[idx - 1]) {
             d_flags[idx] = false;
         }
         else {
-            flags[idx] = true;
+            d_flags[idx] = true;
         }
     }
 }
@@ -50,10 +54,10 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
         kernelPrintArray(d_imp_bcc_num, org_num_vert);
     }
     
-    d_vector<uint64_t> d_new_edgelist;
+    d_vector<uint64_t> d_new_edgelist(org_num_edges);
     long new_num_edges = 0;
     int numThreads = 1024;
-    size_t numBlocks = (org_num_edges + numThreads - 1) / numThreads
+    size_t numBlocks = (org_num_edges + numThreads - 1) / numThreads;
 
     create_condensed_graph<<< numBlocks, numThreads >>>(d_edgelist, org_num_edges,
                                        d_imp_bcc_num, d_new_edgelist.get());
@@ -78,7 +82,7 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
     // Remove self-loops and duplicates
     int* d_edge_flags;
     CUDA_CHECK(cudaMalloc((void**)&d_edge_flags, org_num_edges * sizeof(int)), "Failed to allocate memory for edge flags");
-    markForRemoval<<< numBlocks, numThreads >>>(d_new_edgelist.get(), org_num_edges, d_edge_flags);
+    markForRemoval<<< numBlocks, numThreads >>>(d_new_edgelist.get(), d_edge_flags, org_num_edges);
     CUDA_CHECK(cudaDeviceSynchronize(), "mark_for_removal kernel failed");
 
     // Select unique edges using CUB
