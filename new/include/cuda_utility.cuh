@@ -54,9 +54,9 @@ inline void printMemoryInfo(const std::string& message) {
 }
 
 
-inline bool CompareDeviceResults(int *host_data, int *device_data, int num_items, bool verbose, cudaStream_t stream) {
+inline bool CompareDeviceResults(int *host_data, int *device_data, int num_items, bool verbose) {
     int *device_data_host = new int[num_items];
-    cudaMemcpyAsync(device_data_host, device_data, num_items * sizeof(int), cudaMemcpyDeviceToHost, stream);
+    cudaMemcpy(device_data_host, device_data, num_items * sizeof(int), cudaMemcpyDeviceToHost);
 
     for (int i = 0; i < num_items; i++) {
         if (host_data[i] != device_data_host[i]) {
@@ -73,15 +73,15 @@ inline bool CompareDeviceResults(int *host_data, int *device_data, int num_items
 }
 
 template<typename T>
-inline void DisplayDeviceArray(T *device_data, size_t num_items, cudaStream_t stream = 0) {
+inline void DisplayDeviceArray(T *device_data, size_t num_items) {
     // Allocate memory for host data
     T *host_data = new T[num_items];
 
     // Copy data from device to host using the specified stream (default is stream 0, which is the default stream)
-    cudaMemcpyAsync(host_data, device_data, num_items * sizeof(T), cudaMemcpyDeviceToHost, stream);
+    cudaMemcpy(host_data, device_data, num_items * sizeof(T), cudaMemcpyDeviceToHost);
 
     // Wait for the cudaMemcpyAsync to complete
-    cudaStreamSynchronize(stream);
+    cudaDeviceSynchronize();
 
     // Display the data
     for (size_t i = 0; i < num_items; ++i) {
@@ -93,17 +93,17 @@ inline void DisplayDeviceArray(T *device_data, size_t num_items, cudaStream_t st
 }
 
 template<typename T>
-inline void DisplayDeviceArray(T *device_data, size_t num_items, const std::string& display_name, cudaStream_t stream = 0) {
+inline void DisplayDeviceArray(T *device_data, size_t num_items, const std::string& display_name) {
     std::cout << "\n" << display_name << " starts" << "\n";
 
     // Allocate memory for host data
     T *host_data = new T[num_items];
 
     // Copy data from device to host using the specified stream (default is stream 0, which is the default stream)
-    cudaMemcpyAsync(host_data, device_data, num_items * sizeof(T), cudaMemcpyDeviceToHost, stream);
+    cudaMemcpy(host_data, device_data, num_items * sizeof(T), cudaMemcpyDeviceToHost);
 
     // Wait for the cudaMemcpyAsync to complete
-    cudaStreamSynchronize(stream);
+    cudaDeviceSynchronize();
 
     // Display the data
     for (size_t i = 0; i < num_items; ++i) {
@@ -115,13 +115,13 @@ inline void DisplayDeviceArray(T *device_data, size_t num_items, const std::stri
 }
 
 // Renamed and combined function to display edge list from device arrays
-inline void DisplayDeviceEdgeList(const int *device_u, const int *device_v, size_t num_edges, cudaStream_t stream = 0) {
+inline void DisplayDeviceEdgeList(const int *device_u, const int *device_v, size_t num_edges) {
     std::cout << "\n" << "Edge List:" << "\n";
     int *host_u = new int[num_edges];
     int *host_v = new int[num_edges];
-    cudaMemcpyAsync(host_u, device_u, num_edges * sizeof(int), cudaMemcpyDeviceToHost, stream);
-    cudaMemcpyAsync(host_v, device_v, num_edges * sizeof(int), cudaMemcpyDeviceToHost, stream);
-    cudaStreamSynchronize(stream);
+    cudaMemcpy(host_u, device_u, num_edges * sizeof(int), cudaMemcpyDeviceToHost);
+    cudaMemcpy(host_v, device_v, num_edges * sizeof(int), cudaMemcpyDeviceToHost);
+    cudaDeviceSynchronize();
     for (size_t i = 0; i < num_edges; ++i) {
         std::cout << " Edge[" << i << "]: (" << host_u[i] << ", " << host_v[i] << ")" << "\n";
     }
@@ -129,7 +129,7 @@ inline void DisplayDeviceEdgeList(const int *device_u, const int *device_v, size
     delete[] host_v;
 }
 
-inline void WriteDeviceEdgeList(const int *device_u, const int *device_v, size_t num_vert, size_t num_edges, cudaStream_t stream = 0) {
+inline void WriteDeviceEdgeList(const int *device_u, const int *device_v, size_t num_vert, size_t num_edges = 0) {
     std::cout <<"Started writing to file :\n";
     std::string filename = "temp.txt";
     std::ofstream outFile(filename);
@@ -143,9 +143,9 @@ inline void WriteDeviceEdgeList(const int *device_u, const int *device_v, size_t
     int *host_u = new int[num_edges];
     int *host_v = new int[num_edges];
 
-    cudaMemcpyAsync(host_u, device_u, num_edges * sizeof(int), cudaMemcpyDeviceToHost, stream);
-    cudaMemcpyAsync(host_v, device_v, num_edges * sizeof(int), cudaMemcpyDeviceToHost, stream);
-    cudaStreamSynchronize(stream);
+    cudaMemcpy(host_u, device_u, num_edges * sizeof(int), cudaMemcpyDeviceToHost);
+    cudaMemcpy(host_v, device_v, num_edges * sizeof(int), cudaMemcpyDeviceToHost);
+    cudaDeviceSynchronize();
 
     outFile << num_vert <<" " << num_edges << "\n";
     for (size_t i = 0; i < num_edges; ++i) {
@@ -167,9 +167,9 @@ inline void DisplayEdgeList(const std::vector<int>& u, const std::vector<int>& v
 }
 
 // Declaration of kernel wrapper functions
-void kernelPrintEdgeList(int* d_u_arr, int* d_v_arr, long numEdges, cudaStream_t stream);
-void kernelPrintArray(int* d_arr, int numItems, cudaStream_t stream);
-void kernelPrintCSRUnweighted(long* d_rowPtr, int* d_colIdx, int numRows, cudaStream_t stream);
+void kernelPrintEdgeList(int* d_u_arr, int* d_v_arr, long numEdges);
+void kernelPrintArray(int* d_arr, int numItems);
+void kernelPrintCSRUnweighted(long* d_rowPtr, int* d_colIdx, int numRows);
 
 template <typename T>
 __global__ void fill_kernel(T* data, size_t n, T value) {
