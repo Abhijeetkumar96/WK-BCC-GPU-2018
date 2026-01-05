@@ -104,7 +104,7 @@ int main(int argc, char* argv[]) {
 
         // copy vertices and edges to device
         long* d_row_offsets = nullptr;
-        int*  d_col_indices = nullptr;  
+        // int*  d_col_indices = nullptr;  
 
         CUDA_CHECK(cudaMalloc(&d_row_offsets, (num_vert + 1) * sizeof(long)), "Allocating d_row_offsets failed");
         CUDA_CHECK(cudaMemcpy(d_row_offsets, g.getVertices().data(),

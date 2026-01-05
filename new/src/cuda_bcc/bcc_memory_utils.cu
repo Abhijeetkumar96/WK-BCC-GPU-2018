@@ -30,6 +30,10 @@ gpu_bcc::gpu_bcc(int vertices, long edges) : numVert(vertices), numEdges(edges) 
     CUDA_CHECK(cudaMalloc(&d_flag,                  sizeof(int)), "Unable to allocate flag value");
 }
 
+gpu_bcc::~gpu_bcc() {
+    std::cout << "Freeing GPU memory allocated for BCC computation." << std::endl;
+}
+
 void gpu_bcc::init(int numVert, long num_non_tree_edges) {
     size_t vert_size = numVert * sizeof(int);
     
