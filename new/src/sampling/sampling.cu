@@ -198,7 +198,7 @@ std::tuple<long*, int*, int*, int*, long> k_out_sampling(long* d_row_offsets,
         std::cerr << "Error: actual_sampled_edges > k * num_vert" << std::endl;
         exit(EXIT_FAILURE);
     }
-    std::cout << "Number of sampled edges: " << actual_sampled_edges << std::endl;
+    // std::cout << "Number of sampled edges: " << actual_sampled_edges << std::endl;
 
     #ifdef DEBUG
         std::vector<uint64_t> sampled_edges(actual_sampled_edges);

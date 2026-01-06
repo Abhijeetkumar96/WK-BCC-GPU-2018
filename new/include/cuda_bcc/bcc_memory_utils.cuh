@@ -7,7 +7,6 @@
 class gpu_bcc {
 public:
     gpu_bcc(int vertices, long edges);
-    ~gpu_bcc();
 
     void init(int numVert, long num_non_tree_edges);
 

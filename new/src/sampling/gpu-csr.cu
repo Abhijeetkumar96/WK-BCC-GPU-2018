@@ -83,7 +83,7 @@ int gpu_csr(uint64_t* d_edgelist,
             int* d_U,
             int* d_V) {
 	
-    std::cout << "From gpu-csr: numEdges: " << numEdges << ", numVert: " << numVert << std::endl;
+    // std::cout << "From gpu-csr: numEdges: " << numEdges << ", numVert: " << numVert << std::endl;
     #ifdef DEBUG
         // print d_edgelist
         std::cout << "Edgelist input to GPU CSR:\n";

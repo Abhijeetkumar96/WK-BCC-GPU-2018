@@ -102,8 +102,8 @@ int main(int argc, char* argv[]) {
                               cudaMemcpyHostToDevice), "Copying to d_edgelist failed");  
 
         // step 1: k-out sampling
-        std::cout << "\n\n========== K-OUT SAMPLING TEST ==========" << std::endl;
-        std::cout << "Sampling up to " << k << " edges per vertex..." << std::endl;
+        // std::cout << "\n\n========== K-OUT SAMPLING TEST ==========" << std::endl;
+        // std::cout << "Sampling up to " << k << " edges per vertex..." << std::endl;
 
         // input: d_row_offsets, d_col_indices, num_vert, num_edges, k
         // output: sampled edges on device
@@ -136,13 +136,15 @@ int main(int argc, char* argv[]) {
         }
         int num_cc = unique_reps.size();
 
-        if(num_cc > 1)
+        if(num_cc > 1) {
             std::cout << "The sampled graph is disconnected with " << num_cc << " connected components." << std::endl;
+            exit(EXIT_FAILURE);
+        }
         else
             std::cout << "The sampled graph is connected." << std::endl;
 
         /* step 3: BiConnected Components */
-            std::cout << "\n\n========== Computing BICONNECTED COMPONENTS ==========" << std::endl;
+            // std::cout << "\n\n========== Computing BICONNECTED COMPONENTS ==========" << std::endl;
             
             gpu_bcc g_bcc_ds(num_vert, actual_sampled_edges);
             
@@ -161,7 +163,7 @@ int main(int argc, char* argv[]) {
             /* BCC computation completed */
 
             /* Step 4: Merge the BCCs to get graph F */
-            std::cout << "\n\n========== Merging BICONNECTED COMPONENTS ==========" << std::endl;
+            // std::cout << "\n\n========== Merging BICONNECTED COMPONENTS ==========" << std::endl;
             vertex_merging(num_vert, g_bcc_ds, d_edgelist, num_edges);
             /* Vertex Merging completed */
 

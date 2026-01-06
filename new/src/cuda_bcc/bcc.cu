@@ -145,7 +145,7 @@ void cuda_bcc(gpu_bcc& g_bcc_ds, bool last_bcc) {
     int root_level = 0;
     root = 0;
     // Output the random root value
-    std::cout << "Random root value: " << root << std::endl;
+    // std::cout << "Random root value: " << root << std::endl;
 
 	int child_of_root = -1;
 
@@ -158,7 +158,7 @@ void cuda_bcc(gpu_bcc& g_bcc_ds, bool last_bcc) {
 	auto end = std::chrono::high_resolution_clock::now();
 	auto dur = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
 	
-	std::cout <<"Spanning tree creation finished in: " << dur <<" ms.\n";
+	// std::cout <<"Spanning tree creation finished in: " << dur <<" ms.\n";
 
 	#ifdef DEBUG
 		std::vector<int> h_parent(numVert);
@@ -188,11 +188,11 @@ void cuda_bcc(gpu_bcc& g_bcc_ds, bool last_bcc) {
 		end = std::chrono::high_resolution_clock::now();
 		dur += std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
 		add_function_time("Step 2: BCC Computation", dur);
-		std::cout <<"BCC computation finished in: " << dur <<" ms.\n";
+		// std::cout <<"BCC computation finished in: " << dur <<" ms.\n";
 	} else {
 		end = std::chrono::high_resolution_clock::now();
 		dur += std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
 		add_function_time("Step 4: Last BCC Computation", dur);
-		std::cout <<"BCC computation finished in: " << dur <<" ms.\n";
+		// std::cout <<"BCC computation finished in: " << dur <<" ms.\n";
 	}
 }
