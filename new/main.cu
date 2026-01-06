@@ -54,7 +54,7 @@ int main(int argc, char* argv[]) {
             }
         }
         
-        bool g_verbose = true;  // Set to true to enable verbose output
+        bool g_verbose = false;  // Set to true to enable verbose output
         
         std::cout << "\nReading " << get_file_extension(filename) << " file." << std::endl << std::endl;
         undirected_graph g(filename);
