@@ -7,7 +7,7 @@
 #include <chrono>
 
 // int totalThreads = 1024;
-#define DEBUG
+// #define DEBUG
 
 __global__ 
 void Propagate_Safeness_to_rep(int totalVertices, int *d_isBaseVertex, int *d_rep, int *d_isSafe) {
@@ -113,7 +113,7 @@ void assign_cut_vertex_BCC(const gpu_bcc& g_bcc_ds, int root, int child_of_root)
 	int totalThreads = 1024;
 	int no_of_blocks = (no_of_vertices + totalThreads - 1) / totalThreads;
 
-	auto start = std::chrono::high_resolution_clock::now();
+	// auto start = std::chrono::high_resolution_clock::now();
 	Propagate_Safeness_to_rep<<<no_of_blocks, totalThreads>>>(no_of_vertices, d_isBase, d_rep, d_isSafe);
 	
 	CUDA_CHECK(cudaGetLastError(), "Propagate_Safeness_to_rep Kernel launch failed");
@@ -162,7 +162,7 @@ void assign_cut_vertex_BCC(const gpu_bcc& g_bcc_ds, int root, int child_of_root)
 		CUDA_CHECK(cudaMemcpy(&d_imp_bcc_num[root], &d_imp_bcc_num[child_of_root], sizeof(int), cudaMemcpyDeviceToDevice), "failed to update root bcc number");
 	}
 
-	auto end = std::chrono::high_resolution_clock::now();
-    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
-    std::cout <<"implicit_bcc took: " << duration <<" ms\n";
+	// auto end = std::chrono::high_resolution_clock::now();
+    // auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
+    // std::cout <<"implicit_bcc took: " << duration <<" ms\n";
 }
