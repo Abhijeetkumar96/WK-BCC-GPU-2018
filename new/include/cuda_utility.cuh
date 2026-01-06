@@ -174,9 +174,43 @@ void kernelPrintEdgeList(int* d_u_arr, int* d_v_arr, long numEdges);
 void kernelPrintArray(int* d_arr, int numItems);
 void kernelPrintCSRUnweighted(long* d_rowPtr, int* d_colIdx, int numRows);
 
-// Function declarations for timing and performance tracking
-void add_function_time(const std::string& function_name, double time);
-void print_total_function_time(const std::string& function_name);
+// Ensure function_times exists only once per translation unit
+inline std::unordered_map<std::string, double>& function_times() {
+    static std::unordered_map<std::string, double> times;
+    return times;
+}
+
+// Function to add execution time for a function
+inline void add_function_time(const std::string& function_name, double time) {
+    function_times()[function_name] += time;
+}
+
+// Function to print execution times
+inline void print_total_function_time(const std::string& function_name) {
+    double total_time = 0;
+    for (const auto& pair : function_times()) {
+        total_time += pair.second;
+    }
+    
+    std::cout << "\nTotal execution time for " << function_name << ": " << total_time << " ms.\n";
+
+    // Convert unordered_map to a vector for sorting
+    std::vector<std::pair<std::string, double>> sorted_times(
+        function_times().begin(), function_times().end()
+    );
+
+    // Sort by execution time in descending order
+    std::sort(sorted_times.begin(), sorted_times.end(), [](const auto& a, const auto& b) {
+        return a.second > b.second;
+    });
+
+    std::cout << "\nFunction execution times:\n";
+    for (const auto& pair : sorted_times) {
+        std::cout << std::fixed << std::setprecision(2)
+                  << "Time of " << pair.first << " : " << pair.second << " ms\n";
+    }
+    std::cout << std::endl;
+}
 
 template <typename T>
 __global__ void fill_kernel(T* data, size_t n, T value) {
