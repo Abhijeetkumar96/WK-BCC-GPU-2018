@@ -7,7 +7,7 @@
 #include "cuda_bcc/utility.hpp"
 #include "cuda_utility.cuh"
 
-#define DEBUG
+// #define DEBUG
 
 __global__
 void find_LCA(long num_non_tree_edges, int* non_tree_u, int* non_tree_v, int* parent, int* distance,
@@ -101,8 +101,8 @@ void naive_lca(gpu_bcc& g_bcc_ds, int root, int child_of_root) {
     const long threadsPerBlock = prop.maxThreadsPerBlock;
     long numBlocksEdges = (numNonTreeEdges + threadsPerBlock - 1) / threadsPerBlock;
     
-    Timer moduleTimer;  
-    auto start = std::chrono::high_resolution_clock::now();
+    // Timer moduleTimer;  
+    // auto start = std::chrono::high_resolution_clock::now();
     find_LCA<<<numBlocksEdges, threadsPerBlock>>>(
         numNonTreeEdges,     // Input
         d_nonTreeEdge_U,     // Input
@@ -122,9 +122,9 @@ void naive_lca(gpu_bcc& g_bcc_ds, int root, int child_of_root) {
     CUDA_CHECK(cudaGetLastError(), "find_LCA Kernel launch failed");
     CUDA_CHECK(cudaDeviceSynchronize(), "Error during cudaDeviceSynchronize()");
     
-    auto end = std::chrono::high_resolution_clock::now();
-    auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
-    std::cout <<"Fundamental cycle traversal took: " << duration <<" ms\n";
+    // auto end = std::chrono::high_resolution_clock::now();
+    // auto duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
+    // std::cout <<"Fundamental cycle traversal took: " << duration <<" ms\n";
 
     #ifdef DEBUG
         size_t vert_size           = numVert * sizeof(int);
@@ -156,14 +156,14 @@ void naive_lca(gpu_bcc& g_bcc_ds, int root, int child_of_root) {
         print(host_isBaseVertex, "isBaseVertex");
     #endif
 
-    moduleTimer.reset();
-    start = std::chrono::high_resolution_clock::now();
+    // moduleTimer.reset();
+    // start = std::chrono::high_resolution_clock::now();
     // call cc 
     connected_comp(numNonTreeEdges, d_baseU, d_baseV, numVert, d_rep, g_bcc_ds.d_flag);
 
-    end = std::chrono::high_resolution_clock::now();
-    duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
-    std::cout <<"Last cc took: " << duration <<" ms\n";
+    // end = std::chrono::high_resolution_clock::now();
+    // duration = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
+    // std::cout <<"Last cc took: " << duration <<" ms\n";
 
     #ifdef DEBUG
         std::cout << "\ncc output:";
