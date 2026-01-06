@@ -139,7 +139,7 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
     d_vector<int> d_V(num_edges/2);
 
     // start = std::chrono::high_resolution_clock::now();
-    auto dur = gpu_csr(
+    int dur = gpu_csr(
         d_final_edgelist.get(), 
         num_edges, 
         num_vert, 
@@ -148,7 +148,7 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
         d_edges.get(), 
         d_U.get(), 
         d_V.get());
-    duration += (int)dur;
+    duration += dur;
     gpu_bcc g_bcc_ds_(num_vert, num_edges/2);            
     // copy csr graph
     g_bcc_ds_.d_vertices = d_vertices.get();
