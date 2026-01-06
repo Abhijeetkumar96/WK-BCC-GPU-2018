@@ -148,7 +148,7 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
         d_edges.get(), 
         d_U.get(), 
         d_V.get());
-    duration += dur;
+    duration += (int)dur;
     gpu_bcc g_bcc_ds_(num_vert, num_edges/2);            
     // copy csr graph
     g_bcc_ds_.d_vertices = d_vertices.get();
