@@ -62,8 +62,8 @@ int main(int argc, char* argv[]) {
         int     num_vert    =   g.getNumVertices();
         long    num_edges   =   g.getNumEdges();
 
-        std::cout << "Vertices: " << num_vert << std::endl;
-        std::cout << "Edges: " << num_edges / 2 << std::endl;
+        // std::cout << "Vertices: " << num_vert << std::endl;
+        // std::cout << "Edges: " << num_edges / 2 << std::endl;
 
         if (g_verbose) {
             std::cout << "\n\nOutputting CSR representation: \n";
