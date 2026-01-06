@@ -119,7 +119,7 @@ int main(int argc, char* argv[]) {
         long actual_sampled_edges = std::get<4>(sampled_edges);
 
         // step 2: Connected Components
-        std::cout << "\n\n========== CONNECTED COMPONENTS TEST ==========" << std::endl;
+        // std::cout << "\n\n========== CONNECTED COMPONENTS TEST ==========" << std::endl;
         int* d_rep = nullptr;
         int* d_flag = nullptr;
 
