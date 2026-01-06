@@ -21,7 +21,7 @@
 #include "gpu_csr.cuh"
 #include "cuda_utility.cuh"
 
-#define DEBUG
+// #define DEBUG
 
 //---------------------------------------------------------------------
 // CUDA Kernels

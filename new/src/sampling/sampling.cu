@@ -5,7 +5,7 @@
 #include "cuda_utility.cuh"
 #include "sampling.cuh"
 
-#define DEBUG
+// #define DEBUG
 
 __global__ 
 void duplicate_edges_kernel(
