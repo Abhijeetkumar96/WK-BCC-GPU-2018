@@ -44,7 +44,6 @@ void markForRemoval(uint64_t* d_edges, int* d_flags, size_t num_edges) {
 }
 
 void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, long org_num_edges) {
-    int numVert = g_bcc_ds.numVert;
     int* d_imp_bcc_num = g_bcc_ds.d_imp_bcc_num;
     
     g_verbose = false;
@@ -140,7 +139,7 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
     d_vector<int> d_V(num_edges/2);
 
     // start = std::chrono::high_resolution_clock::now();
-    duration += gpu_csr(
+    auto dur = gpu_csr(
         d_final_edgelist.get(), 
         num_edges, 
         num_vert, 
@@ -149,7 +148,7 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
         d_edges.get(), 
         d_U.get(), 
         d_V.get());
-    
+    duration += dur;
     gpu_bcc g_bcc_ds_(num_vert, num_edges/2);            
     // copy csr graph
     g_bcc_ds_.d_vertices = d_vertices.get();

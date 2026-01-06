@@ -272,10 +272,11 @@ std::tuple<long*, int*, int*, int*, long> k_out_sampling(long* d_row_offsets,
     d_vector<int> d_U(h_num_unique/2);
     d_vector<int> d_V(h_num_unique/2);
 
-    duration += gpu_csr(d_out_edges_unique.get(), h_num_unique, num_vert,
+    auto dur += gpu_csr(d_out_edges_unique.get(), h_num_unique, num_vert,
         d_vertices.get(), d_edges.get(),
         d_U.get(), d_V.get());
 
+    duration += dur;
     add_function_time("step 1: k_out_sampling", duration.count());
     long* d_vertices_ptr = d_vertices.release();
     int* d_edges_ptr = d_edges.release();
