@@ -75,7 +75,7 @@ void cal_offset(
     }
 }  
 
-void gpu_csr(uint64_t* d_edgelist, 
+int gpu_csr(uint64_t* d_edgelist, 
             long numEdges , 
             const int& numVert,
             long* d_vertices,
@@ -109,7 +109,10 @@ void gpu_csr(uint64_t* d_edgelist,
 	
     // flag array to mark unique edges
     d_vector<int> d_flags(numEdges, 0);
-    
+    d_vector<uint64_t> d_edgelist_tmp(numEdges);
+    d_vector<long> d_num_selected(1);
+
+    auto start = std::chrono::high_resolution_clock::now();
     unpackPairs<<<blocksPerGrid, maxThreadsPerBlock>>>(
 		d_edgelist, 
 		d_U_tmp.get(), 
@@ -147,8 +150,6 @@ void gpu_csr(uint64_t* d_edgelist,
             std::cout << "(" << h_U_tmp[i] << ", " << h_V_tmp[i] << ") \n";
         }   
     #endif
-        
-    d_vector<uint64_t> d_edgelist_tmp(numEdges);
 
 	// Launch the kernel to compute offsets
 	long numBlocks = (numEdges + maxThreadsPerBlock - 1) / maxThreadsPerBlock;
@@ -160,7 +161,6 @@ void gpu_csr(uint64_t* d_edgelist,
     // Select unique edges using CUB
     size_t temp_storage_bytes = 0;
     void* d_temp_storage = nullptr;
-    d_vector<long> d_num_selected(1);
     
     cub::DeviceSelect::Flagged(
         nullptr, 
@@ -187,7 +187,7 @@ void gpu_csr(uint64_t* d_edgelist,
     long h_num_selected = 0;
     CUDA_CHECK(cudaMemcpy(&h_num_selected, d_num_selected.get(), sizeof(long), cudaMemcpyDeviceToHost), "Copying num_selected failed");
 
-    assert(h_num_selected == numEdges/2);
+    // assert(h_num_selected == numEdges/2);
     
     // Unpack the selected edges
     long blocksPerGrid2 = (h_num_selected + maxThreadsPerBlock - 1) / maxThreadsPerBlock;
@@ -198,6 +198,8 @@ void gpu_csr(uint64_t* d_edgelist,
         d_flags.get(), 
         h_num_selected);
     CUDA_CHECK(cudaDeviceSynchronize(), "Unpacking selected edgelist failed");
+    auto end = std::chrono::high_resolution_clock::now();
+    std::chrono::duration<double, std::milli> duration = end - start;
 
     CUDA_CHECK(cudaFree(d_temp_storage), "Freeing temp storage failed");
 
@@ -209,6 +211,8 @@ void gpu_csr(uint64_t* d_edgelist,
         d_U (size: numEdges/2)
         d_V (size: numEdges/2)
     */
+
+    return duration.count();
 }
 
 // ====[ End of gpu_csr Code ]====

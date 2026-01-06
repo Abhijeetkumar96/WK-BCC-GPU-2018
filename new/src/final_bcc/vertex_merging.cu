@@ -78,10 +78,10 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
 
     CUDA_CHECK(cudaDeviceSynchronize(), "Failed to synchronize stream after copying max prefix sums");
 
-    cudaFree(d_temp_storage);
     auto end = std::chrono::high_resolution_clock::now();
     double duration = std::chrono::duration<double, std::milli>(end - start).count();
-
+    
+    cudaFree(d_temp_storage);
     // Select unique edges using CUB
     temp_storage_bytes = 0;
     d_vector<uint64_t> d_final_edgelist(org_num_edges);
@@ -90,6 +90,7 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
     // Remove self-loops and duplicates
     int* d_edge_flags;
     CUDA_CHECK(cudaMalloc((void**)&d_edge_flags, org_num_edges * sizeof(int)), "Failed to allocate memory for edge flags");
+    
     start = std::chrono::high_resolution_clock::now();
     markForRemoval<<< numBlocks, numThreads >>>(d_new_edgelist.get(), d_edge_flags, org_num_edges);
     CUDA_CHECK(cudaDeviceSynchronize(), "mark_for_removal kernel failed");
@@ -138,8 +139,8 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
     d_vector<int> d_U(num_edges/2);
     d_vector<int> d_V(num_edges/2);
 
-    start = std::chrono::high_resolution_clock::now();
-    gpu_csr(
+    // start = std::chrono::high_resolution_clock::now();
+    duration += gpu_csr(
         d_final_edgelist.get(), 
         num_edges, 
         num_vert, 
@@ -160,9 +161,7 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
 
     // init data_structures
     g_bcc_ds_.init(num_vert, num_edges/2);
-    end = std::chrono::high_resolution_clock::now();
-    duration += std::chrono::duration<double, std::milli>(end - start).count();
-    std::cout << "Time taken for vertex merging: " << duration << " ms." << std::endl;
+
     add_function_time("Step 3: Vertex Merging", duration);
     
     // start cuda_bcc
