@@ -136,7 +136,8 @@ std::tuple<long*, int*, int*, int*, long> k_out_sampling(long* d_row_offsets,
     // Launch kernel to mark selected edges
     int blockSize = 1024;
     int gridSize = (num_vert + blockSize - 1) / blockSize;
-
+    
+    auto start = std::chrono::high_resolution_clock::now();
     // selecting atmost k edges per vertex (k-out sampling)
     k_out_sampling_kernel<<<gridSize, blockSize>>>(
         d_row_offsets, 
@@ -255,6 +256,9 @@ std::tuple<long*, int*, int*, int*, long> k_out_sampling(long* d_row_offsets,
     CUDA_CHECK(cudaFree(d_num_selected), "Freeing d_num_selected failed");
     CUDA_CHECK(cudaFree(d_temp), "Freeing d_temp failed");
     // ------- end of removing duplicates ------- //
+    
+    auto end = std::chrono::high_resolution_clock::now();
+    std::chrono::duration<double, std::milli> duration = end - start;
 
     // ------- csr creation from sampled unique edges ------- //
     /* final output edges are in d_out_edges_unique
@@ -268,10 +272,13 @@ std::tuple<long*, int*, int*, int*, long> k_out_sampling(long* d_row_offsets,
     d_vector<int> d_U(h_num_unique/2);
     d_vector<int> d_V(h_num_unique/2);
 
+    start = std::chrono::high_resolution_clock::now();
     gpu_csr(d_out_edges_unique.get(), h_num_unique, num_vert,
         d_vertices.get(), d_edges.get(),
         d_U.get(), d_V.get());
-    
+    end = std::chrono::high_resolution_clock::now();
+    duration += end - start;
+    add_function_time("step 1: k_out_sampling", duration.count());
     long* d_vertices_ptr = d_vertices.release();
     int* d_edges_ptr = d_edges.release();
     int* d_U_ptr = d_U.release();

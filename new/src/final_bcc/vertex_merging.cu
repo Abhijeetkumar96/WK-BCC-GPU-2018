@@ -163,7 +163,7 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
     end = std::chrono::high_resolution_clock::now();
     duration += std::chrono::duration<double, std::milli>(end - start).count();
     std::cout << "Time taken for vertex merging: " << duration << " ms." << std::endl;
-    add_function_time("Vertex Merging", duration);
+    add_function_time("Step 3: Vertex Merging", duration);
     
     // start cuda_bcc
     cuda_bcc(g_bcc_ds_, true);
