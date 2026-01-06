@@ -56,7 +56,7 @@ int main(int argc, char* argv[]) {
         
         bool g_verbose = false;  // Set to true to enable verbose output
         
-        std::cout << "\nReading " << get_file_extension(filename) << " file." << std::endl << std::endl;
+        std::cout << "\nReading " << std::filesystem::path(filename).filename().string() << " file." << std::endl << std::endl;
         undirected_graph g(filename);
 
         int     num_vert    =   g.getNumVertices();
