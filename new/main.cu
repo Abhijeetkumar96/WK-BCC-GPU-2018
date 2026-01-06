@@ -158,13 +158,14 @@ int main(int argc, char* argv[]) {
 
             // start cuda_bcc
             cuda_bcc(g_bcc_ds);
-        /* BCC computation completed */
+            /* BCC computation completed */
 
-        /* Step 4: Merge the BCCs to get graph F */
+            /* Step 4: Merge the BCCs to get graph F */
             std::cout << "\n\n========== Merging BICONNECTED COMPONENTS ==========" << std::endl;
             vertex_merging(num_vert, g_bcc_ds, d_edgelist, num_edges);
-        /* Vertex Merging completed */
+            /* Vertex Merging completed */
 
+        print_total_function_time("Sampling WK-BCC (2018)");
     return EXIT_SUCCESS;
 }
 

@@ -47,7 +47,7 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
     int numVert = g_bcc_ds.numVert;
     int* d_imp_bcc_num = g_bcc_ds.d_imp_bcc_num;
     
-    g_verbose = true;
+    g_verbose = false;
     // print original BCC numbers
     if(g_verbose) {
         std::cout << "Original BCC numbers before vertex merging:" << std::endl;
@@ -59,6 +59,7 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
     int numThreads = 1024;
     size_t numBlocks = (org_num_edges + numThreads - 1) / numThreads;
 
+    auto start = std::chrono::high_resolution_clock::now();
     create_condensed_graph<<< numBlocks, numThreads >>>(d_edgelist, org_num_edges,
                                        d_imp_bcc_num, d_new_edgelist.get());
     CUDA_CHECK(cudaDeviceSynchronize(), "create_condensed_graph kernel failed");
@@ -78,17 +79,21 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
     CUDA_CHECK(cudaDeviceSynchronize(), "Failed to synchronize stream after copying max prefix sums");
 
     cudaFree(d_temp_storage);
-
-    // Remove self-loops and duplicates
-    int* d_edge_flags;
-    CUDA_CHECK(cudaMalloc((void**)&d_edge_flags, org_num_edges * sizeof(int)), "Failed to allocate memory for edge flags");
-    markForRemoval<<< numBlocks, numThreads >>>(d_new_edgelist.get(), d_edge_flags, org_num_edges);
-    CUDA_CHECK(cudaDeviceSynchronize(), "mark_for_removal kernel failed");
+    auto end = std::chrono::high_resolution_clock::now();
+    double duration = std::chrono::duration<double, std::milli>(end - start).count();
 
     // Select unique edges using CUB
     temp_storage_bytes = 0;
     d_vector<uint64_t> d_final_edgelist(org_num_edges);
     d_vector<long> d_num_selected(1);
+
+    // Remove self-loops and duplicates
+    int* d_edge_flags;
+    CUDA_CHECK(cudaMalloc((void**)&d_edge_flags, org_num_edges * sizeof(int)), "Failed to allocate memory for edge flags");
+    start = std::chrono::high_resolution_clock::now();
+    markForRemoval<<< numBlocks, numThreads >>>(d_new_edgelist.get(), d_edge_flags, org_num_edges);
+    CUDA_CHECK(cudaDeviceSynchronize(), "mark_for_removal kernel failed");
+
     cub::DeviceSelect::Flagged(
         nullptr, 
         temp_storage_bytes,
@@ -108,15 +113,19 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
         d_num_selected.get(),
         org_num_edges);
     CUDA_CHECK(cudaDeviceSynchronize(), "cub::DeviceSelect::Flagged failed");
-    cudaFree(d_temp_storage);
-    cudaFree(d_edge_flags);
+    
 
     // Copy number of selected edges
     long h_num_selected = 0;
     CUDA_CHECK(cudaMemcpy(&h_num_selected, d_num_selected.get(), sizeof(long), cudaMemcpyDeviceToHost), "Copying num_selected failed");     
     if(g_verbose) {
         std::cout << "Number of edges after vertex merging (self-loops and duplicates removed): " << h_num_selected << std::endl;
-    }   
+    }  
+    end = std::chrono::high_resolution_clock::now();
+    duration += std::chrono::duration<double, std::milli>(end - start).count();
+    cudaFree(d_temp_storage);
+    cudaFree(d_edge_flags);
+
     /* final output edges are in d_final_edgelist and size is d_num_selected.
         Create csr out of it */
 
@@ -129,6 +138,7 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
     d_vector<int> d_U(num_edges/2);
     d_vector<int> d_V(num_edges/2);
 
+    start = std::chrono::high_resolution_clock::now();
     gpu_csr(
         d_final_edgelist.get(), 
         num_edges, 
@@ -150,7 +160,11 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
 
     // init data_structures
     g_bcc_ds_.init(num_vert, num_edges/2);
-
+    end = std::chrono::high_resolution_clock::now();
+    duration += std::chrono::duration<double, std::milli>(end - start).count();
+    std::cout << "Time taken for vertex merging: " << duration << " ms." << std::endl;
+    add_function_time("Vertex Merging", duration);
+    
     // start cuda_bcc
-    cuda_bcc(g_bcc_ds_);
+    cuda_bcc(g_bcc_ds_, true);
 }

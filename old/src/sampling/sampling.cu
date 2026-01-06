@@ -148,7 +148,7 @@ void k_out_sampling(
     // create duplicates as well
     // e.g. For (0,1), I have (1, 0) as well.
     uint64_t* d_out_edges_dup = bcc_mem.d_out_edges_dup;
-    
+    auto start = std::chrono::high_resolution_clock::now();
     // Launch kernel to mark selected edges
     int blockSize = 1024;
     int gridSize = (num_vert + blockSize - 1) / blockSize;
@@ -219,7 +219,7 @@ void k_out_sampling(
     CUDA_CHECK(cudaMemcpy(&h_num_selected, d_num_selected,
                sizeof(long), cudaMemcpyDeviceToHost), "Copying d_num_selected to host failed");
 
-    std::cout << "Number of sampled edges: " << h_num_selected << std::endl;
+    // std::cout << "Number of sampled edges: " << h_num_selected << std::endl;
 
     #ifdef DEBUG
         std::vector<uint64_t> sampled_edges(h_num_selected);
@@ -248,7 +248,10 @@ void k_out_sampling(
     remove_duplicates(d_out_edges_dup, h_num_selected, d_out_edges_unique, h_num_unique);
 
     // Free temporary device memory
-    
+    auto end = std::chrono::high_resolution_clock::now();
+    std::chrono::duration<double, std::milli> duration = end - start;
+    add_function_time("Sampling", duration.count());
+
     CUDA_CHECK(cudaFree(d_num_selected), "Freeing d_num_selected failed");
     CUDA_CHECK(cudaFree(d_temp), "Freeing d_temp failed");
     

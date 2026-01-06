@@ -17,7 +17,7 @@
 #include "cuda_bcc/lca.cuh"
 #include "cuda_bcc/cut_vertex.cuh"
 
-#define DEBUG
+// #define DEBUG
 
 __global__ 
 void update_bcc_flag_kernel(int* d_cut_vertex, int* d_bcc_num, int* d_flag, int numVert) {
@@ -84,7 +84,6 @@ int update_bcc_numbers(gpu_bcc& g_bcc_ds, int numVert) {
     incl_scan(d_bcc_flag,   d_bcc_ps, numVert);
     incl_scan(d_cut_vertex, d_cut_ps, numVert);
 
-    // pinned memory
     int* h_max_ps_bcc = new int;
 	int* h_max_ps_cut_vertex = new int;
 
@@ -120,7 +119,7 @@ int update_bcc_numbers(gpu_bcc& g_bcc_ds, int numVert) {
     return bcg_num_vert;
 }
 
-void cuda_bcc(gpu_bcc& g_bcc_ds) {
+void cuda_bcc(gpu_bcc& g_bcc_ds, bool last_bcc) {
 
 	long numEdges 	= g_bcc_ds.numEdges; // numEdges is unique edge count (only (2,1), not (1,2)).
 	int numVert 	= g_bcc_ds.numVert;
@@ -174,7 +173,7 @@ void cuda_bcc(gpu_bcc& g_bcc_ds) {
 		print(h_parent, "parent array");
 		print(h_level,   "level array");
 	#endif
-
+	start = std::chrono::high_resolution_clock::now();
 	// Step 3 & 4 : Find LCA and Base Vertices, then apply connected Comp
     naive_lca(g_bcc_ds, root, child_of_root);
 
@@ -183,5 +182,17 @@ void cuda_bcc(gpu_bcc& g_bcc_ds) {
     // Step 7: Update implicit bcc labels
     assign_cut_vertex_BCC(g_bcc_ds, root, child_of_root);
 
-	g_bcc_ds.numVert = update_bcc_numbers(g_bcc_ds, numVert);
+	if(!last_bcc) {
+		g_bcc_ds.numVert = update_bcc_numbers(g_bcc_ds, numVert);
+
+		end = std::chrono::high_resolution_clock::now();
+		dur += std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
+		add_function_time("Step 2: BCC Computation", dur);
+		std::cout <<"BCC computation finished in: " << dur <<" ms.\n";
+	} else {
+		end = std::chrono::high_resolution_clock::now();
+		dur += std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
+		add_function_time("Step 4: Last BCC Computation", dur);
+		std::cout <<"BCC computation finished in: " << dur <<" ms.\n";
+	}
 }
