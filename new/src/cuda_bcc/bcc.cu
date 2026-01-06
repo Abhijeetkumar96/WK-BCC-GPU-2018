@@ -94,8 +94,8 @@ int update_bcc_numbers(gpu_bcc& g_bcc_ds, int numVert) {
     
     CUDA_CHECK(cudaDeviceSynchronize(), "Failed to synchronize stream after copying max prefix sums");
 
-	std::cout << "max_ps_bcc: " << *h_max_ps_bcc << "\n";
-	std::cout << "max_ps_cut_vertex: " << *h_max_ps_cut_vertex << "\n";
+	// std::cout << "max_ps_bcc: " << *h_max_ps_bcc << "\n";
+	// std::cout << "max_ps_cut_vertex: " << *h_max_ps_cut_vertex << "\n";
 
     int bcg_num_vert = *h_max_ps_bcc + *h_max_ps_cut_vertex;
 
