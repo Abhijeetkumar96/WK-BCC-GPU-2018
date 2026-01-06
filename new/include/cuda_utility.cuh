@@ -12,7 +12,10 @@
 #include <fstream>
 #include <string>
 #include <vector>
+#include <unordered_map>
+#include <algorithm>
 #include <chrono>
+#include <iomanip>
 #include <cub/cub.cuh>
 #include <cuda_runtime.h>
 
@@ -170,6 +173,10 @@ inline void DisplayEdgeList(const std::vector<int>& u, const std::vector<int>& v
 void kernelPrintEdgeList(int* d_u_arr, int* d_v_arr, long numEdges);
 void kernelPrintArray(int* d_arr, int numItems);
 void kernelPrintCSRUnweighted(long* d_rowPtr, int* d_colIdx, int numRows);
+
+// Function declarations for timing and performance tracking
+void add_function_time(const std::string& function_name, double time);
+void print_total_function_time(const std::string& function_name);
 
 template <typename T>
 __global__ void fill_kernel(T* data, size_t n, T value) {
