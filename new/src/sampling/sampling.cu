@@ -258,7 +258,7 @@ std::tuple<long*, int*, int*, int*, long> k_out_sampling(long* d_row_offsets,
     // ------- end of removing duplicates ------- //
     
     auto end = std::chrono::high_resolution_clock::now();
-    std::chrono::duration<double, std::milli> duration = end - start;
+    int duration = end - start;
 
     // ------- csr creation from sampled unique edges ------- //
     /* final output edges are in d_out_edges_unique
@@ -276,7 +276,7 @@ std::tuple<long*, int*, int*, int*, long> k_out_sampling(long* d_row_offsets,
         d_vertices.get(), d_edges.get(),
         d_U.get(), d_V.get());
 
-    duration += dur;
+    (int) duration += dur;
     add_function_time("step 1: k_out_sampling", duration.count());
     long* d_vertices_ptr = d_vertices.release();
     int* d_edges_ptr = d_edges.release();

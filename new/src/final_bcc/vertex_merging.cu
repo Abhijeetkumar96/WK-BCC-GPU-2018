@@ -78,7 +78,7 @@ void vertex_merging(int org_num_vert, gpu_bcc& g_bcc_ds, uint64_t* d_edgelist, l
     CUDA_CHECK(cudaDeviceSynchronize(), "Failed to synchronize stream after copying max prefix sums");
 
     auto end = std::chrono::high_resolution_clock::now();
-    double duration = std::chrono::duration<double, std::milli>(end - start).count();
+    int duration = std::chrono::duration<double, std::milli>(end - start).count();
     
     cudaFree(d_temp_storage);
     // Select unique edges using CUB
