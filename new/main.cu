@@ -24,8 +24,6 @@ std::string get_file_extension(const std::string& filename) {
     return filename.substr(dot_pos + 1);
 }
 
-g_verbose = true;
-
 //---------------------------------------------------------------------
 // Main
 //---------------------------------------------------------------------
@@ -33,9 +31,10 @@ int main(int argc, char* argv[]) {
     std::ios_base::sync_with_stdio(false);
 
     if (argc < 2) {
-        std::cerr << "Usage: " << argv[0] << " <input_file> [k]" << std::endl;
+        std::cerr << "Usage: " << argv[0] << " <input_file> [k] [verbose]" << std::endl;
         std::cerr << "  <input_file>  : Path to the graph file" << std::endl;
         std::cerr << "  [k]           : Max edges per vertex to sample (default: 2)" << std::endl;
+        std::cerr << "  [verbose]     : Enable verbose output, 0 or 1 (default: 0)" << std::endl;
         return EXIT_FAILURE;
     }
 
@@ -56,7 +55,16 @@ int main(int argc, char* argv[]) {
             }
         }
         
-        bool g_verbose = false;  // Set to true to enable verbose output
+        // Parse optional verbose parameter
+        if (argc >= 4) {
+            try {
+                int verbose_val = std::stoi(argv[3]);
+                g_verbose = (verbose_val != 0);
+            } catch (const std::exception& e) {
+                std::cerr << "Error: Invalid verbose value - " << e.what() << std::endl;
+                return EXIT_FAILURE;
+            }
+        }
         
         std::cout << "\nReading " << std::filesystem::path(filename).filename().string() << " file." << std::endl << std::endl;
         undirected_graph g(filename);
