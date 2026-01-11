@@ -77,7 +77,12 @@ int update_bcc_numbers(gpu_bcc& g_bcc_ds, int numVert) {
 
     int numThreads = static_cast<int>(maxThreadsPerBlock);
     size_t numBlocks = (numVert + numThreads - 1) / numThreads;
-    
+
+	#ifdef DEBUG
+		printArray(d_cut_vertex, numVert, "Cut Vertex array before updating BCC numbers");
+		printArray(d_bcc_num, numVert, "BCC number array before updating BCC numbers");
+    #endif
+	
     update_bcc_flag_kernel<<<numBlocks, numThreads>>>(d_cut_vertex, d_bcc_num, d_bcc_flag, numVert);
     CUDA_CHECK(cudaDeviceSynchronize(), "..");
 
