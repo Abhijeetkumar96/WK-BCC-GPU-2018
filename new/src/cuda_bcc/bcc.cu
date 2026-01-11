@@ -79,10 +79,14 @@ int update_bcc_numbers(gpu_bcc& g_bcc_ds, int numVert) {
     size_t numBlocks = (numVert + numThreads - 1) / numThreads;
 
 	#ifdef DEBUG
-		printArray(d_cut_vertex, numVert, "Cut Vertex array before updating BCC numbers");
-		printArray(d_bcc_num, numVert, "BCC number array before updating BCC numbers");
-    #endif
-	
+		std::vector<int> h_cut_vertex(numVert);
+		std::vector<int> h_bcc_num(numVert);
+		CUDA_CHECK(cudaMemcpy(h_cut_vertex.data(), d_cut_vertex, numVert * sizeof(int), cudaMemcpyDeviceToHost), "Failed to copy d_cut_vertex to host");
+		CUDA_CHECK(cudaMemcpy(h_bcc_num.data(), d_bcc_num, numVert * sizeof(int), cudaMemcpyDeviceToHost), "Failed to copy d_bcc_num to host");
+		print(h_cut_vertex, "Cut Vertex array before updating BCC numbers");
+		print(h_bcc_num, "BCC number array before updating BCC numbers");
+	#endif
+
     update_bcc_flag_kernel<<<numBlocks, numThreads>>>(d_cut_vertex, d_bcc_num, d_bcc_flag, numVert);
     CUDA_CHECK(cudaDeviceSynchronize(), "..");
 
