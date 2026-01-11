@@ -24,6 +24,8 @@ std::string get_file_extension(const std::string& filename) {
     return filename.substr(dot_pos + 1);
 }
 
+g_verbose = true;
+
 //---------------------------------------------------------------------
 // Main
 //---------------------------------------------------------------------

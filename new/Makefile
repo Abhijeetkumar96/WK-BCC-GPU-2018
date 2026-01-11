@@ -3,7 +3,7 @@
 # Compiler settings
 NVCC := nvcc
 CXX := g++
-NVCC_FLAGS := -arch=sm_89 -std=c++17
+NVCC_FLAGS := -arch=sm_89 -std=c++17 -DDEBUG
 NVCC_DEBUG_FLAGS := $(NVCC_FLAGS) -g -G
 NVCC_RELEASE_FLAGS := $(NVCC_FLAGS) -O3
 CXX_FLAGS := -std=c++17 -O3
